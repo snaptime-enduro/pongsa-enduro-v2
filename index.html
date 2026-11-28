@@ -1,342 +1,627 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>มิตติ้งโป่งสาเอ็นดูโร่ V2 | SnapTime</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f0fdf4; }
-    .tab-active { background-color: #15803d; color: #ffffff; border-color: #15803d; }
-    .tab-inactive { background-color: #ffffff; color: #166534; border-color: #bbf7d0; }
-    #showCardCapture {
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090b0a;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-dark {
+      background-color: #121614;
+      border: 1px solid #1f2923;
+    }
+    .input-dark {
+      background-color: #161b18;
+      border: 1px solid #26332c;
+      color: #ffffff;
+    }
+    .input-dark:focus {
+      border-color: #22c55e;
+      outline: none;
+    }
+    /* การ์ด Race Pass ขนาดคงที่ป้องกันภาพบีบเพี้ยนเวลา Export */
+    #racePassCapture {
       width: 360px;
-      height: 480px;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
-      background-color: #022c22;
+      background: linear-gradient(160deg, #062c1e 0%, #09130f 55%, #041710 100%);
     }
-    #cardBgLayer {
+    #passBgLayer {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center top;
-      opacity: 0.55;
+      opacity: 0.52;
     }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-24">
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-emerald-900 via-green-800 to-emerald-700 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="bg-lime-400 text-emerald-950 text-xs font-extrabold px-2 py-0.5 rounded">SNAPTIME</span>
-          <span class="text-xs text-emerald-200">13 ธ.ค. 2569 • อบต.โป่งสา อ.ปาย</span>
-        </div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">มิตติ้งโป่งสาเอ็นดูโร่ V2</h1>
-      </div>
-      <div class="text-right hidden sm:block">
-        <span class="text-xs bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 rounded-full text-emerald-200">
-          ระบบรับสมัคร & จับเวลา
+  <!-- Top Event Banner -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-950/60 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center gap-2.5">
+      <button onclick="prevStep()" id="topBackBtn" class="hidden w-9 h-9 rounded-full bg-[#141a17] border border-emerald-800/60 flex items-center justify-center text-emerald-400 hover:bg-emerald-950 transition shrink-0">
+        ←
+      </button>
+      <div class="flex-1 bg-emerald-950/40 border border-emerald-700/40 rounded-xl px-3.5 py-2 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold italic text-emerald-400 truncate">
+          มิตติ้งโป่งสาเอ็นดูโร่ V2 • 13 ธ.ค. 69
+        </span>
+        <span class="text-[10px] font-extrabold bg-lime-400 text-emerald-950 px-2 py-0.5 rounded ml-2 shrink-0">
+          SNAPTIME
         </span>
       </div>
     </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="bg-emerald-950/40 border-t border-emerald-700/50">
-      <div class="max-w-4xl mx-auto px-3 py-2 grid grid-cols-3 gap-2">
-        <button onclick="switchTab('register')" id="btn-tab-register" class="tab-active py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
-          📝 สมัครแข่งขัน
-        </button>
-        <button onclick="switchTab('roster')" id="btn-tab-roster" class="tab-inactive py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
-          📋 รายชื่อแยกรุ่น
-        </button>
-        <button onclick="switchTab('timing')" id="btn-tab-timing" class="tab-inactive py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
-          ⏱️ จับเวลา / ผลแข่ง
-        </button>
-      </div>
-    </nav>
   </header>
 
-  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
+  <main class="max-w-lg w-full mx-auto px-4 pt-4 flex-1">
 
-    <!-- ==================== TAB 1: ลงทะเบียน ==================== -->
-    <section id="tab-register" class="space-y-6">
+    <!-- ==================== VIEW 1: สมัครแข่งขัน (5 STEPS + RESULT) ==================== -->
+    <section id="view-register" class="space-y-5">
 
-      <!-- Countdown Box -->
-      <div id="countdownBox" class="hidden bg-white border-2 border-green-600 rounded-2xl p-6 text-center shadow-md">
-        <span class="inline-block bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full mb-2">เตรียมความพร้อม</span>
-        <h2 class="text-xl font-bold text-green-900">เปิดรับสมัครออนไลน์วันนี้ เวลา 18.00 น.</h2>
-        <p class="text-sm text-slate-500 mt-1">ระบบจะเปิดให้กรอกข้อมูลและจองเลข BIB อัตโนมัติเมื่อครบกำหนด</p>
-        <div id="countdownTimer" class="text-3xl sm:text-4xl font-extrabold text-green-700 my-4 tracking-wider font-mono">
+      <!-- Countdown Box (ล็อกก่อน 18.00 น.) -->
+      <div id="countdownBox" class="hidden card-dark rounded-2xl p-6 text-center space-y-3 border-emerald-600/50">
+        <span class="inline-block bg-emerald-950 text-emerald-400 border border-emerald-700/50 text-xs font-bold px-3 py-1 rounded-full">
+          เตรียมความพร้อม
+        </span>
+        <h2 class="text-xl font-bold italic text-white">เปิดลงสมัครแข่ง 28 พ.ย. 69 เวลา 18.00 น.</h2>
+        <p class="text-xs text-zinc-400">ระบบจะเปิดให้กรอกข้อมูลและจองเลข BIB อัตโนมัติเมื่อครบกำหนด</p>
+        <div id="countdownTimer" class="text-4xl font-extrabold text-lime-400 py-3 tracking-wider font-mono">
           00:00:00
         </div>
-        <p class="text-xs text-slate-400">เสาร์ที่ 28 พฤศจิกายน 2569 เวลา 18:00 น.</p>
+        <p class="text-[11px] text-zinc-500">ณ อบต.โป่งสา อ.ปาย จ.แม่ฮ่องสอน</p>
       </div>
 
-      <!-- Registration Form -->
-      <form id="regForm" class="space-y-5 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-green-200">
-        <div class="border-b border-green-100 pb-3">
-          <h2 class="text-lg font-bold text-green-900">ข้อมูลนักแข่ง (1 คน ต่อ 1 ใบสมัคร)</h2>
-          <p class="text-xs text-slate-500">ระบบจะออกเลข BIB ประจำตัวให้เพียง 1 เลขตามรุ่นหลักที่เลือก</p>
+      <!-- Wizard Container (5 ขั้นตอน) -->
+      <div id="wizardContainer" class="space-y-5">
+
+        <!-- 5-Step Progress Indicator -->
+        <div class="card-dark rounded-2xl p-4 space-y-3">
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="wizardProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 20%;"></div>
+          </div>
+
+          <div class="grid grid-cols-5 text-center pt-1">
+            <div id="stepInd-1" class="flex flex-col items-center">
+              <div class="relative flex items-center justify-center">
+                <span class="step-num text-xl font-extrabold text-white">1</span>
+                <span class="step-check hidden text-lime-400 text-xs font-bold ml-0.5">✓</span>
+              </div>
+              <span class="step-label text-[10px] font-semibold text-emerald-400 mt-0.5">เบอร์โทร</span>
+            </div>
+            <div id="stepInd-2" class="flex flex-col items-center opacity-40">
+              <div class="relative flex items-center justify-center">
+                <span class="step-num text-xl font-extrabold text-zinc-400">2</span>
+                <span class="step-check hidden text-lime-400 text-xs font-bold ml-0.5">✓</span>
+              </div>
+              <span class="step-label text-[10px] font-semibold text-zinc-400 mt-0.5">ข้อมูล</span>
+            </div>
+            <div id="stepInd-3" class="flex flex-col items-center opacity-40">
+              <div class="relative flex items-center justify-center">
+                <span class="step-num text-xl font-extrabold text-zinc-400">3</span>
+                <span class="step-check hidden text-lime-400 text-xs font-bold ml-0.5">✓</span>
+              </div>
+              <span class="step-label text-[10px] font-semibold text-zinc-400 mt-0.5">เลือกรุ่น</span>
+            </div>
+            <div id="stepInd-4" class="flex flex-col items-center opacity-40">
+              <div class="relative flex items-center justify-center">
+                <span class="step-num text-xl font-extrabold text-zinc-400">4</span>
+                <span class="step-check hidden text-lime-400 text-xs font-bold ml-0.5">✓</span>
+              </div>
+              <span class="step-label text-[10px] font-semibold text-zinc-400 mt-0.5">ชำระเงิน</span>
+            </div>
+            <div id="stepInd-5" class="flex flex-col items-center opacity-40">
+              <div class="relative flex items-center justify-center">
+                <span class="step-num text-xl font-extrabold text-zinc-400">5</span>
+                <span class="step-check hidden text-lime-400 text-xs font-bold ml-0.5">✓</span>
+              </div>
+              <span class="step-label text-[10px] font-semibold text-zinc-400 mt-0.5">ยืนยัน</span>
+            </div>
+          </div>
+
+          <p id="stepSubtitle" class="text-center text-xs italic text-zinc-400 border-t border-zinc-800/80 pt-2">
+            ขั้นตอน 1/5 • ตรวจสอบเบอร์โทร
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- STEP 1: ยืนยันเบอร์โทรศัพท์ -->
+        <div id="stepPanel-1" class="space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล นักแข่ง <span class="text-red-500">*</span></label>
-            <input type="text" id="riderName" required placeholder="เช่น นายสมชาย ใจดี" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none" />
+            <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 1/5</span>
+            <h2 class="text-2xl font-extrabold italic text-white mt-0.5">ยืนยันเบอร์โทรศัพท์</h2>
           </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อเล่น / ฉายา</label>
-            <input type="text" id="nickname" placeholder="เช่น ชิน ขุนสา" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none" />
+
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-zinc-300">เบอร์โทรศัพท์ <span class="text-emerald-400">*</span></label>
+            <input type="tel" id="phone" inputmode="tel" maxlength="10" placeholder="08XXXXXXXX"
+              class="input-dark w-full rounded-2xl px-4 py-3.5 text-lg font-semibold tracking-wider" />
+            <p class="text-xs italic text-zinc-500">ใช้ตรวจการสมัครซ้ำและติดตามสถานะใบสมัคร</p>
           </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ <span class="text-red-500">*</span></label>
-            <input type="tel" id="phone" required placeholder="08XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none" />
+
+          <div id="phoneCheckAlert" class="hidden rounded-xl p-3 text-xs border"></div>
+
+          <div class="pt-2">
+            <button type="button" onclick="validateStep1()"
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-zinc-950 font-extrabold text-base shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2">
+              <span>ตรวจสอบ & ไปต่อ →</span>
+            </button>
           </div>
+        </div>
+
+        <!-- STEP 2: ข้อมูลผู้สมัคร -->
+        <div id="stepPanel-2" class="hidden space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">สังกัดทีม / ชมรม</label>
-            <input type="text" id="teamName" placeholder="เช่น ชมรมเอ็นดูโร่บ้านขุนสาใน" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none" />
+            <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 2/5</span>
+            <h2 class="text-2xl font-extrabold italic text-white mt-0.5">ข้อมูลผู้สมัคร</h2>
           </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">ยี่ห้อ / รุ่นรถแข่ง</label>
-            <input type="text" id="bikeModel" placeholder="เช่น CRF250L / KLX230 / YZ250F" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none" />
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">ชื่อ - นามสกุล <span class="text-emerald-400">*</span></label>
+              <input type="text" id="riderName" placeholder="เช่น นายสมชาย ใจดี" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">ชื่อเล่น / ฉายา</label>
+              <input type="text" id="nickname" placeholder="เช่น ชิน ขุนสา" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">รุ่นรถ <span class="text-emerald-400">*</span></label>
+              <input type="text" id="bikeModel" placeholder="เช่น CRF 250 / KLX 230 / YZ 250F" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">ทีม / ชมรม</label>
+              <input type="text" id="teamName" placeholder="เช่น ชมรมเอ็นดูโร่บ้านขุนสาใน" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">ไซส์เสื้อที่ระลึก <span class="text-emerald-400">*</span></label>
+              <select id="shirtSize" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium">
+                <option value="">-- เลือกไซส์เสื้อ --</option>
+                <option value="S">S (อก 36")</option>
+                <option value="M">M (อก 38")</option>
+                <option value="L">L (อก 40")</option>
+                <option value="XL">XL (อก 42")</option>
+                <option value="2XL">2XL (อก 44")</option>
+                <option value="3XL">3XL (อก 46")</option>
+                <option value="4XL">4XL (อก 48")</option>
+              </select>
+            </div>
           </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="goToStep(1)" class="w-14 py-4 rounded-2xl card-dark text-emerald-400 font-bold text-lg flex items-center justify-center">
+              ←
+            </button>
+            <button type="button" onclick="validateStep2()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 text-zinc-950 font-extrabold text-base shadow-lg transition">
+              เลือกรุ่นการแข่งขัน →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: เลือกรุ่นการแข่งขัน -->
+        <div id="stepPanel-3" class="hidden space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">ไซส์เสื้อที่ระลึก <span class="text-red-500">*</span></label>
-            <select id="shirtSize" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none">
-              <option value="">-- เลือกไซส์เสื้อ --</option>
-              <option value="S">S (อก 36")</option>
-              <option value="M">M (อก 38")</option>
-              <option value="L">L (อก 40")</option>
-              <option value="XL">XL (อก 42")</option>
-              <option value="2XL">2XL (อก 44")</option>
-              <option value="3XL">3XL (อก 46")</option>
-              <option value="4XL">4XL (อก 48")</option>
+            <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 3/5</span>
+            <h2 class="text-2xl font-extrabold italic text-white mt-0.5">เลือกรุ่นการแข่งขัน</h2>
+            <p class="text-xs text-zinc-400 mt-1">ระบบไม่เลือกรุ่นให้ล่วงหน้า กรุณากดเลือกรุ่นด้วยตนเอง (เลือกควบได้ตามกติกา)</p>
+          </div>
+
+          <div id="classListContainer" class="space-y-2.5"></div>
+
+          <!-- ช่องเลือกตำบล (แสดงเฉพาะเมื่อเลือกรุ่น 10) -->
+          <div id="subdistrictBox" class="hidden bg-amber-950/40 border border-amber-500/50 p-4 rounded-2xl space-y-1.5">
+            <label class="block text-xs font-bold text-amber-300">เลือกตำบลภูมิลำเนา (บังคับสำหรับรุ่น 10 ท้องถิ่น) *</label>
+            <select id="subdistrict" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm border-amber-500/50">
+              <option value="">-- เลือกตำบลตามสิทธิ์รุ่นที่ 10 --</option>
+              <option value="ต.โป่งสา">ต.โป่งสา</option>
+              <option value="ต.ยั้งเมิน">ต.ยั้งเมิน</option>
+              <option value="ต.ป่าแป๋">ต.ป่าแป๋</option>
+              <option value="ต.บ่อแก้ว">ต.บ่อแก้ว</option>
+              <option value="ต.แม่สาบ">ต.แม่สาบ</option>
             </select>
           </div>
-        </div>
 
-        <!-- เลือกรุ่นการแข่งขัน -->
-        <div class="pt-2">
-          <div class="flex items-center justify-between mb-2">
-            <label class="block text-sm font-bold text-green-900">เลือกรุ่นการแข่งขัน (เลือกควบได้ตามกติกา) <span class="text-red-500">*</span></label>
-            <span class="text-xs text-green-700 font-medium">เลือกแล้ว <span id="selectedCount">0</span> รุ่น</span>
-          </div>
-
-          <div id="classListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- Render via JS -->
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="goToStep(2)" class="w-14 py-4 rounded-2xl card-dark text-emerald-400 font-bold text-lg flex items-center justify-center">
+              ←
+            </button>
+            <button type="button" onclick="validateStep3()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 text-zinc-950 font-extrabold text-base shadow-lg transition">
+              ไปหน้าชำระเงิน (<span id="step3TotalPreview">0.-</span>) →
+            </button>
           </div>
         </div>
 
-        <!-- ช่องเลือกตำบล (แสดงเฉพาะเมื่อเลือกรุ่น 10) -->
-        <div id="subdistrictBox" class="hidden bg-amber-50 border border-amber-300 p-4 rounded-xl">
-          <label class="block text-sm font-bold text-amber-900 mb-1">เลือกตำบลภูมิลำเนา (บังคับสำหรับรุ่น 10) <span class="text-red-500">*</span></label>
-          <select id="subdistrict" class="w-full rounded-xl border border-amber-400 px-3.5 py-2.5 text-sm bg-white focus:outline-none">
-            <option value="">-- เลือกตำบลในอำเภอปาย / พื้นที่ใกล้เคียง --</option>
-            <option value="ต.โป่งสา">ต.โป่งสา อ.ปาย</option>
-            <option value="ต.แม่นาเติง">ต.แม่นาเติง อ.ปาย</option>
-            <option value="ต.ทุ่งยาว">ต.ทุ่งยาว อ.ปาย</option>
-            <option value="ต.เมืองแปง">ต.เมืองแปง อ.ปาย</option>
-            <option value="ต.เวียงใต้">ต.เวียงใต้ อ.ปาย</option>
-            <option value="ต.เวียงเหนือ">ต.เวียงเหนือ อ.ปาย</option>
-            <option value="ต.แม่ฮี้">ต.แม่ฮี้ อ.ปาย</option>
-            <option value="อื่นๆ (ระบุในชื่อทีม)">ตำบลอื่นๆ</option>
-          </select>
-        </div>
+        <!-- STEP 4: ชำระเงิน & แนบไฟล์ -->
+        <div id="stepPanel-4" class="hidden space-y-4">
+          <div>
+            <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 4/5</span>
+            <h2 class="text-2xl font-extrabold italic text-white mt-0.5">ชำระเงิน & แนบไฟล์</h2>
+          </div>
 
-        <!-- ยอดชำระ & QR พร้อมเพย์ -->
-        <div class="bg-green-50 border border-green-300 rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-center sm:text-left space-y-1">
-              <p class="text-xs font-semibold text-green-700 uppercase">ยอดค่าสมัครรวมทั้งหมด</p>
-              <p class="text-3xl font-extrabold text-green-900"><span id="totalFeeDisplay">0</span> <span class="text-base font-normal">บาท</span></p>
-              <p id="bibPreviewText" class="text-xs text-green-700">กรุณาเลือกรุ่นเพื่อคำนวณยอดและสิทธิ์เลข BIB</p>
-              <div class="pt-2 text-xs text-slate-700 bg-white/80 px-3 py-2 rounded-xl border border-green-200 inline-block">
-                <p class="font-bold text-sky-700">ธนาคารกรุงไทย (พร้อมเพย์: 090-285-3098)</p>
-                <p class="font-semibold text-slate-800">ชื่อบัญชี: นายสมศักดิ์ จิตร์อ่อน</p>
+          <div class="card-dark rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <span class="text-xs text-zinc-400">ยอดที่ต้องโอน</span>
+              <span id="step4FeeDisplay" class="text-2xl font-extrabold text-lime-400">0.-</span>
+            </div>
+
+            <div id="bankDetailSection" class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs text-zinc-400">กรุงไทย • นายสมศักดิ์ จิตร์อ่อน</p>
+                  <p class="text-lg font-extrabold tracking-wider text-white mt-0.5">0902853098</p>
+                </div>
+                <button type="button" onclick="copyAccountNumber()" id="copyAccBtn"
+                  class="px-3.5 py-2 rounded-xl bg-[#1a221e] border border-zinc-700 hover:border-emerald-500 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition">
+                  <span>📋 คัดลอก</span>
+                </button>
+              </div>
+
+              <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center gap-3.5">
+                <div class="bg-white p-1.5 rounded-lg shrink-0">
+                  <img id="promptpayQrImg" src="" alt="PromptPay QR" class="w-20 h-20 object-contain" />
+                </div>
+                <div class="space-y-1.5">
+                  <p class="text-xs font-bold text-emerald-400">QR ชำระเงินพร้อมเพย์</p>
+                  <p class="text-[11px] text-zinc-400 leading-snug">บันทึกรูป QR ลงโทรศัพท์แล้วเปิดแอปธนาคารสแกนจ่าย</p>
+                  <a id="downloadQrLink" href="#" target="_blank" download="PromptPay-PongSaEnduro.png"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/60 text-emerald-400 text-xs font-semibold hover:bg-emerald-950/60 transition">
+                    <span>↓ ดาวน์โหลด QR</span>
+                  </a>
+                </div>
               </div>
             </div>
-            <div id="qrBox" class="hidden flex flex-col items-center bg-white p-3 rounded-xl border border-green-200 shadow-xs text-center">
-              <img id="promptpayQrImg" src="" alt="PromptPay QR" class="w-36 h-36 object-contain" />
-              <span class="text-[11px] font-bold text-sky-700 mt-1">พร้อมเพย์ 090-285-3098</span>
-              <span class="text-[10px] text-slate-600">นายสมศักดิ์ จิตร์อ่อน (กรุงไทย)</span>
+          </div>
+
+          <!-- อัปโหลดสลิป -->
+          <div id="slipUploadSection" class="space-y-1.5">
+            <label class="block text-xs font-semibold text-zinc-300">สลิปโอนเงิน <span class="text-emerald-400">*</span></label>
+            <label for="slipFile" id="slipDropzone"
+              class="flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-zinc-700 bg-[#121614] hover:border-emerald-500 cursor-pointer transition">
+              <span id="slipIcon" class="text-2xl text-zinc-400 mb-1">🧾</span>
+              <span id="slipStatusText" class="text-xs font-bold text-zinc-300">แตะเพื่อแนบสลิปโอนเงิน</span>
+              <span id="slipFileName" class="text-[10px] text-zinc-500 mt-0.5 truncate max-w-[260px]">รองรับไฟล์รูปภาพ JPG / PNG</span>
+            </label>
+            <input type="file" id="slipFile" accept="image/*" class="hidden" onchange="handleSlipSelect(event)" />
+          </div>
+
+          <!-- อัปโหลดรูปนักแข่ง -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-zinc-300">รูปนักแข่ง <span class="text-zinc-500">(ไม่บังคับ)</span></label>
+            <label for="riderPhotoFile" id="photoDropzone"
+              class="flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-zinc-700 bg-[#121614] hover:border-emerald-500 cursor-pointer transition">
+              <span id="photoIcon" class="text-2xl text-zinc-400 mb-1">📷</span>
+              <span id="photoStatusText" class="text-xs font-bold text-zinc-300">แตะเพื่อแนบรูปนักแข่ง (ใช้ทำพื้นหลังการ์ด BIB)</span>
+              <span id="photoFileName" class="text-[10px] text-zinc-500 mt-0.5 truncate max-w-[260px]">ไม่บังคับ • ข้ามได้</span>
+            </label>
+            <input type="file" id="riderPhotoFile" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)" />
+          </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="goToStep(3)" class="w-14 py-4 rounded-2xl card-dark text-emerald-400 font-bold text-lg flex items-center justify-center">
+              ←
+            </button>
+            <button type="button" onclick="validateStep4()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 text-zinc-950 font-extrabold text-base shadow-lg transition">
+              ตรวจสอบใบสมัคร →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 5: ตรวจสอบ & ยืนยัน -->
+        <div id="stepPanel-5" class="hidden space-y-4">
+          <div>
+            <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 5/5</span>
+            <h2 class="text-2xl font-extrabold italic text-white mt-0.5">ตรวจสอบ & ยืนยัน</h2>
+          </div>
+
+          <div class="card-dark rounded-2xl p-4 divide-y divide-zinc-800/90 text-sm">
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">ชื่อ</span>
+              <span id="sumName" class="font-bold text-white text-right">-</span>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">รุ่น</span>
+              <span id="sumClasses" class="font-bold text-emerald-400 text-right leading-snug">-</span>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">เบอร์โทร</span>
+              <span id="sumPhone" class="font-bold text-white text-right">-</span>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">รุ่นรถ</span>
+              <span id="sumBike" class="font-bold text-white text-right">-</span>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">ทีม</span>
+              <span id="sumTeam" class="font-bold text-white text-right">-</span>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">ไซส์เสื้อ</span>
+              <span id="sumShirt" class="font-bold text-white text-right">-</span>
+            </div>
+            <div id="sumSubdistrictRow" class="hidden py-2.5 flex justify-between gap-4">
+              <span class="text-zinc-400 shrink-0">ตำบล (รุ่น 10)</span>
+              <span id="sumSubdistrict" class="font-bold text-amber-300 text-right">-</span>
             </div>
           </div>
-        </div>
 
-        <!-- อัปโหลดไฟล์ -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
-            <label class="block text-sm font-bold text-slate-800 mb-1">1. แนบสลิปโอนเงิน <span class="text-red-600">(บังคับ *)</span></label>
-            <input type="file" id="slipFile" accept="image/*" required class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-green-700 file:text-white hover:file:bg-green-800" />
-            <p class="text-[11px] text-slate-400 mt-1">เก็บแยกเข้าโฟลเดอร์สลิปอัตโนมัติ</p>
+          <div class="rounded-2xl bg-emerald-950/40 border border-emerald-600/50 p-4 flex items-center justify-between">
+            <span class="text-sm font-semibold text-zinc-200">ยอดชำระรวม</span>
+            <span id="sumTotalFee" class="text-2xl font-extrabold text-lime-400">0.-</span>
           </div>
 
-          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
-            <label class="block text-sm font-bold text-slate-800 mb-1">2. รูปโปรไฟล์นักแข่ง <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
-            <input type="file" id="riderPhotoFile" accept="image/*" onchange="previewRiderPhoto(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-800" />
-            <p class="text-[11px] text-slate-400 mt-1">ใช้ทำพื้นหลังการ์ดเลข BIB หลังสมัครเสร็จ</p>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="goToStep(4)" class="w-14 py-4 rounded-2xl card-dark text-emerald-400 font-bold text-lg flex items-center justify-center">
+              ←
+            </button>
+            <button type="button" onclick="submitRegistration()" id="submitFinalBtn"
+              class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-zinc-950 font-extrabold text-base shadow-lg shadow-emerald-950/60 transition">
+              ยืนยันการสมัคร & รับเลข BIB ✓
+            </button>
           </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
-          <span>ยืนยันการสมัครและรับเลข BIB</span>
-        </button>
-      </form>
+      </div>
+
+      <!-- ==================== RESULT VIEW: หน้าสรุป & การ์ดโชว์หลังสมัครสำเร็จ ==================== -->
+      <div id="registrationResultView" class="hidden space-y-4">
+
+        <!-- สวิตช์สลับมุมมอง: การ์ดโชว์ vs หน้าสรุป -->
+        <div class="card-dark p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="switchResultMode('card')" id="btnResultCard"
+            class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
+            <span>🪪</span>
+            <span>การ์ดโชว์</span>
+          </button>
+          <button type="button" onclick="switchResultMode('summary')" id="btnResultSummary"
+            class="py-2.5 px-3 rounded-xl text-zinc-400 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+            <span>📄</span>
+            <span>หน้าสรุป</span>
+          </button>
+        </div>
+
+        <!-- โหมด A: การ์ดโชว์ (สไตล์ SnapTime Enduro Race Pass) -->
+        <div id="resultPanelCard" class="flex flex-col items-center space-y-4">
+
+          <!-- ตัวบัตร Race Pass ขนาดคงที่ 360px -->
+          <div id="racePassCapture" class="rounded-3xl border-2 border-emerald-500/60 shadow-2xl text-white">
+            <!-- พื้นหลังรูปนักแข่ง -->
+            <div id="passBgLayer" class="hidden"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/70 via-emerald-950/45 to-[#04140e]"></div>
+
+            <!-- แถบหัวบัตรสไตล์ Telemetry -->
+            <div class="relative z-10 p-5 flex items-start justify-between">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-lime-400 font-black italic tracking-tighter text-sm">///</span>
+                  <span class="bg-lime-400 text-emerald-950 text-[10px] font-black px-2 py-0.5 rounded-md tracking-wider uppercase">
+                    SNAPTIME RACE PASS
+                  </span>
+                </div>
+                <h3 class="text-base font-extrabold italic leading-tight text-white drop-shadow">
+                  มิตติ้งโป่งสาเอ็นดูโร่ V2
+                </h3>
+                <p class="text-[11px] text-emerald-200/90">13 ธันวาคม 2569 • อ.ปาย จ.แม่ฮ่องสอน</p>
+              </div>
+
+              <!-- ป้ายเลข BIB ทรงหกเหลี่ยม/ป้ายแข่ง -->
+              <div class="bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 rounded-2xl px-3.5 py-2 text-center shadow-lg border border-white/40">
+                <span class="block text-[9px] font-black tracking-widest uppercase">BIB</span>
+                <span id="passBibNumber" class="text-3xl font-black leading-none tracking-tight">---</span>
+              </div>
+            </div>
+
+            <!-- พื้นที่โชว์รูปนักแข่งตรงกลาง + แถบสถานะ -->
+            <div class="relative z-10 px-5 pt-28 pb-4 space-y-2.5">
+              <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 backdrop-blur-md border border-lime-400/50 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                <span class="text-[11px] font-extrabold italic text-lime-300">ยืนยันสิทธิ์เข้าสนามแล้ว</span>
+              </div>
+
+              <!-- กล่องข้อมูลนักแข่งแบบกระจกฝ้า (ไม่แสดงยอดเงินรวม) -->
+              <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 space-y-2">
+                <div>
+                  <p class="text-[9px] font-bold tracking-widest text-emerald-400 uppercase">RIDER / นักแข่ง</p>
+                  <p id="passRiderName" class="text-xl font-extrabold text-white leading-tight truncate">ชื่อนักแข่ง</p>
+                  <p id="passTeamBike" class="text-xs text-zinc-300 truncate mt-0.5">ทีม / รถแข่ง</p>
+                </div>
+
+                <div class="pt-2 border-t border-white/10">
+                  <p class="text-[9px] font-bold tracking-widest text-emerald-400 uppercase mb-1">REGISTERED CLASSES</p>
+                  <div id="passClassesList" class="flex flex-wrap gap-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- รอยปรุหางตั๋ว (Perforated Divider) -->
+            <div class="relative z-10 flex items-center justify-between px-2">
+              <div class="w-4 h-4 rounded-full bg-[#090b0a] -ml-4 border-r border-emerald-500/40"></div>
+              <div class="flex-1 border-t-2 border-dashed border-emerald-500/40 mx-2"></div>
+              <div class="w-4 h-4 rounded-full bg-[#090b0a] -mr-4 border-l border-emerald-500/40"></div>
+            </div>
+
+            <!-- ส่วนหางตั๋ว: QR Code สแกนวันแข่ง -->
+            <div class="relative z-10 p-4 bg-[#03110c]/90 flex items-center gap-3.5">
+              <div class="bg-white p-1.5 rounded-xl shrink-0 shadow">
+                <img id="passQrImage" src="" alt="BIB QR" class="w-16 h-16 block" />
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p class="text-xs font-extrabold italic text-lime-400">สแกนเช็กอิน & จับเวลาวันแข่ง</p>
+                <p class="text-[10px] text-zinc-300 leading-snug">แสดงบัตรนี้ต่อจุดปล่อยตัวและรับป้ายเบอร์หน้างาน • <span id="passBibMini" class="font-bold text-white">BIB -</span></p>
+                <div class="pt-1 flex items-center justify-between text-[9px] text-emerald-400/80 font-semibold">
+                  <span>เสื้อไซส์: <strong id="passShirtSize" class="text-white">-</strong></span>
+                  <span>SNAPTIME TIMING</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ปุ่มดาวน์โหลดการ์ด & สมัครเพิ่ม -->
+          <div class="w-full max-w-[360px] space-y-2.5">
+            <button type="button" onclick="downloadRacePass()"
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-zinc-950 font-extrabold text-base shadow-lg shadow-emerald-950/60 transition flex items-center justify-center gap-2">
+              <span>↓ ดาวน์โหลดการ์ดโชว์</span>
+            </button>
+            <button type="button" onclick="startNewRegistration()"
+              class="w-full py-3 rounded-2xl card-dark hover:border-emerald-600/50 text-zinc-300 font-semibold text-xs transition">
+              + ลงทะเบียนนักแข่งท่านอื่นเพิ่ม
+            </button>
+          </div>
+        </div>
+
+        <!-- โหมด B: หน้าสรุปข้อมูลใบสมัคร -->
+        <div id="resultPanelSummary" class="hidden space-y-4">
+          <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-400">สถานะใบสมัคร</span>
+                <h3 class="text-lg font-extrabold italic text-white">ลงทะเบียนสำเร็จแล้ว</h3>
+              </div>
+              <div class="bg-emerald-950 border border-emerald-500/50 px-3.5 py-1.5 rounded-xl text-center">
+                <span class="block text-[9px] text-emerald-400 font-bold">เลข BIB</span>
+                <span id="resSumBib" class="text-xl font-black text-lime-400">---</span>
+              </div>
+            </div>
+
+            <div class="divide-y divide-zinc-800/80 text-sm">
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400">ชื่อนักแข่ง</span>
+                <span id="resSumName" class="font-bold text-white text-right">-</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400">เบอร์โทรศัพท์</span>
+                <span id="resSumPhone" class="font-bold text-white text-right">-</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400">รุ่นรถ / ทีม</span>
+                <span id="resSumBikeTeam" class="font-bold text-white text-right">-</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400">ไซส์เสื้อ</span>
+                <span id="resSumShirt" class="font-bold text-white text-right">-</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400 shrink-0">รุ่นที่ลงสมัคร</span>
+                <span id="resSumClasses" class="font-bold text-emerald-400 text-right">-</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-4">
+                <span class="text-zinc-400">ยอดชำระ</span>
+                <span id="resSumFee" class="font-extrabold text-lime-400 text-right">-</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="startNewRegistration()"
+            class="w-full py-3.5 rounded-2xl card-dark hover:border-emerald-600/50 text-emerald-400 font-bold text-sm transition">
+            + ลงทะเบียนนักแข่งท่านอื่นเพิ่ม
+          </button>
+        </div>
+
+      </div>
     </section>
 
-    <!-- ==================== TAB 2: รายชื่อแยกรุ่น ==================== -->
-    <section id="tab-roster" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-green-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-green-900">รายชื่อนักแข่งแยกตามรุ่น</h2>
-          <p class="text-xs text-slate-500">อัปเดตเรียลไทม์จากฐานข้อมูล Google Sheets</p>
-        </div>
-        <div class="flex gap-2">
-          <select id="filterClassSelect" onchange="renderRosterTable()" class="rounded-xl border border-green-300 px-3 py-2 text-sm bg-green-50 font-medium text-green-900 outline-none">
-            <option value="ALL">แสดงทุกรุ่นทั้งหมด</option>
-          </select>
-          <button onclick="loadRosterData()" class="px-3.5 py-2 rounded-xl bg-green-700 text-white text-sm font-semibold hover:bg-green-800">
+    <!-- ==================== VIEW 2: รายชื่อแยกรุ่น ==================== -->
+    <section id="view-roster" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold italic text-white">รายชื่อนักแข่งแยกรุ่น</h2>
+            <p class="text-[11px] text-zinc-400">อัปเดตสดจากฐานข้อมูล Google Sheets</p>
+          </div>
+          <button onclick="loadRosterData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-zinc-950 text-xs font-extrabold">
             🔄 รีเฟรช
           </button>
         </div>
+
+        <select id="filterClassSelect" onchange="renderRosterTable()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold text-emerald-400">
+          <option value="ALL">แสดงทุกรุ่นทั้งหมด</option>
+        </select>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-green-200 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-green-800 text-white text-xs uppercase">
-                <th class="py-3 px-4">BIB</th>
-                <th class="py-3 px-4">ชื่อนักแข่ง</th>
-                <th class="py-3 px-4">ทีม / รถ</th>
-                <th class="py-3 px-4">รุ่นที่ลงสมัคร</th>
-                <th class="py-3 px-4 text-center">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody id="rosterTableBody" class="divide-y divide-green-100 text-sm">
-              <tr><td colspan="5" class="py-8 text-center text-slate-400">กำลังโหลดข้อมูลรายชื่อ...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div id="rosterCardsContainer" class="space-y-2.5">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">กำลังโหลดข้อมูลรายชื่อ...</div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: จับเวลา & ผลแข่ง ==================== -->
-    <section id="tab-timing" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-200">
-        <div class="flex items-center justify-between mb-3">
+    <!-- ==================== VIEW 3: จับเวลา (กรรมการ) ==================== -->
+    <section id="view-timing" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold text-green-900">จุดลงเวลาเข้าเส้นชัย / เช็กพอยต์</h2>
-            <p class="text-xs text-slate-500">กรอกเลข BIB แล้วกดบันทึกเวลาทันที</p>
+            <h2 class="text-lg font-extrabold italic text-white">จุดลงเวลาภาคสนาม</h2>
+            <p class="text-[11px] text-zinc-400">กรอกเลข BIB แล้วกดบันทึกเวลาทันที</p>
           </div>
-          <span id="liveClock" class="font-mono text-lg font-bold text-green-700 bg-green-50 px-3 py-1 rounded-lg border border-green-200">00:00:00</span>
+          <span id="liveClock" class="font-mono text-base font-bold text-lime-400 bg-emerald-950/70 border border-emerald-700/50 px-3 py-1 rounded-xl">00:00:00</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <select id="checkpointSelect" class="rounded-xl border border-slate-300 px-3 py-3 text-sm font-semibold bg-slate-50">
+        <div class="space-y-3">
+          <select id="checkpointSelect" class="input-dark w-full rounded-xl px-3.5 py-3 text-sm font-bold text-emerald-400">
             <option value="START">ปล่อยตัว (START)</option>
             <option value="CP1">จุดเช็กพอยต์ 1 (CP1)</option>
             <option value="FINISH" selected>เข้าเส้นชัย (FINISH)</option>
           </select>
-          <input type="number" id="bibInput" inputmode="numeric" placeholder="กรอกเลข BIB เช่น 101" class="rounded-xl border-2 border-green-600 px-4 py-3 text-xl font-extrabold text-center tracking-wider focus:outline-none" />
-          <button onclick="recordTiming()" id="btnRecordTime" class="rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold py-3 text-base shadow transition">
-            ⏱️ บันทึกเวลา
+
+          <input type="number" id="bibInput" inputmode="numeric" placeholder="กรอกเลข BIB เช่น 101"
+            class="input-dark w-full rounded-2xl px-4 py-4 text-3xl font-extrabold text-center tracking-widest border-emerald-600/70" />
+
+          <button onclick="recordTiming()" id="btnRecordTime"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base shadow-lg">
+            ⏱️ บันทึกเวลาเข้าเส้นชัย
           </button>
         </div>
-        <div id="timingFeedback" class="mt-3 text-xs font-medium text-center hidden"></div>
+
+        <div id="timingFeedback" class="hidden text-xs font-bold text-center p-2.5 rounded-xl"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ผลแข่ง / แรงกิ้ง ==================== -->
+    <section id="view-leaderboard" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold italic text-white">ตารางอันดับเวลา Live</h2>
+          <p class="text-[11px] text-zinc-400">แสดงเวลาที่บันทึกล่าสุด 100 อันดับ</p>
+        </div>
+        <button onclick="loadLeaderboard()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-zinc-950 text-xs font-extrabold">
+          🔄 อัปเดตผล
+        </button>
       </div>
 
-      <!-- ตารางผลแข่ง Live -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-green-200">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-green-900">ตารางอันดับเวลาล่าสุด (Live Leaderboard)</h3>
-          <button onclick="loadLeaderboard()" class="text-xs bg-green-100 text-green-800 font-semibold px-3 py-1.5 rounded-lg hover:bg-green-200">
-            อัปเดตผล
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 text-xs">
-                <th class="py-2.5 px-3">อันดับ</th>
-                <th class="py-2.5 px-3">BIB</th>
-                <th class="py-2.5 px-3">ชื่อนักแข่ง</th>
-                <th class="py-2.5 px-3">จุดบันทึก</th>
-                <th class="py-2.5 px-3">เวลาที่บันทึก</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardBody" class="divide-y divide-slate-100">
-              <tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลการจับเวลา</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div id="leaderboardContainer" class="space-y-2">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการจับเวลา</div>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== MODAL: การ์ดสรุปผล (SHOW CARD) ==================== -->
-  <div id="showCardModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl p-4 max-w-md w-full flex flex-col items-center space-y-4">
-      <div class="w-full flex justify-between items-center border-b pb-2">
-        <span class="font-bold text-green-900 text-sm">✅ ลงทะเบียนสำเร็จ! บันทึกรูปเก็บไว้ได้เลย</span>
-        <button onclick="closeShowCard()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
-      </div>
-
-      <!-- ตัวการ์ดขนาดคงที่ 360x480 ป้องกันภาพบีบเพี้ยน -->
-      <div id="showCardCapture" class="rounded-2xl shadow-xl text-white flex flex-col justify-between">
-        <div id="cardBgLayer" class="hidden"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/60 to-emerald-900/40"></div>
-
-        <!-- ส่วนหัวการ์ด -->
-        <div class="relative z-10 p-5 flex justify-between items-start">
-          <div>
-            <span class="bg-lime-400 text-emerald-950 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">OFFICIAL ENTRY</span>
-            <h3 class="text-lg font-extrabold leading-tight mt-1 drop-shadow">มิตติ้งโป่งสาเอ็นดูโร่ V2</h3>
-            <p class="text-[11px] text-emerald-200">13 ธันวาคม 2569 • อ.ปาย จ.แม่ฮ่องสอน</p>
-          </div>
-          <div class="bg-white/95 text-emerald-950 rounded-xl px-3 py-1.5 text-center shadow">
-            <span class="block text-[9px] font-bold uppercase text-emerald-700">BIB NO.</span>
-            <span id="cardBibNumber" class="text-2xl font-extrabold leading-none">---</span>
-          </div>
-        </div>
-
-        <!-- ส่วนล่างการ์ด: ชื่อนักแข่ง & รุ่นที่ลง (ไม่แสดงยอดเงินรวม) -->
-        <div class="relative z-10 p-5 space-y-2">
-          <div class="bg-black/50 border border-white/15 rounded-xl p-3.5">
-            <p class="text-[10px] text-lime-300 font-semibold uppercase">นักแข่ง / RIDER</p>
-            <p id="cardRiderName" class="text-xl font-bold text-white leading-snug truncate">ชื่อนักแข่ง</p>
-            <p id="cardTeamBike" class="text-xs text-emerald-200 truncate mt-0.5">ทีม / รถแข่ง</p>
-
-            <div class="mt-2.5 pt-2 border-t border-white/15">
-              <p class="text-[10px] text-lime-300 font-semibold mb-1">รุ่นที่ลงแข่งขัน:</p>
-              <div id="cardClassesList" class="flex flex-wrap gap-1"></div>
-            </div>
-          </div>
-          <div class="flex justify-between items-center text-[10px] text-emerald-300/80 px-1">
-            <span>เสื้อไซส์: <strong id="cardShirtSize" class="text-white">-</strong></span>
-            <span>Powered by SNAPTIME</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="w-full grid grid-cols-2 gap-2 pt-1">
-        <button onclick="downloadShowCard()" class="py-2.5 px-4 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold text-sm shadow">
-          📥 บันทึกรูปการ์ด
-        </button>
-        <button onclick="closeShowCard()" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">
-          ปิดหน้าต่าง
-        </button>
-      </div>
+  <!-- ==================== BOTTOM NAVIGATION BAR (4 ปุ่ม) ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0d100f]/95 backdrop-blur-md border-t border-zinc-800/90">
+    <div class="max-w-lg mx-auto grid grid-cols-4 py-2 px-1">
+      <button onclick="switchMainView('register')" id="nav-register" class="flex flex-col items-center justify-center py-1 text-emerald-400">
+        <span class="text-lg">🏁</span>
+        <span class="text-[10px] font-bold mt-0.5">สมัครแข่ง</span>
+      </button>
+      <button onclick="switchMainView('roster')" id="nav-roster" class="flex flex-col items-center justify-center py-1 text-zinc-500 hover:text-zinc-300">
+        <span class="text-lg">📋</span>
+        <span class="text-[10px] font-bold mt-0.5">รายชื่อรุ่น</span>
+      </button>
+      <button onclick="switchMainView('timing')" id="nav-timing" class="flex flex-col items-center justify-center py-1 text-zinc-500 hover:text-zinc-300">
+        <span class="text-lg">⏱️</span>
+        <span class="text-[10px] font-bold mt-0.5">จับเวลา</span>
+      </button>
+      <button onclick="switchMainView('leaderboard')" id="nav-leaderboard" class="flex flex-col items-center justify-center py-1 text-zinc-500 hover:text-zinc-300">
+        <span class="text-lg">🏆</span>
+        <span class="text-[10px] font-bold mt-0.5">แรงกิ้ง</span>
+      </button>
     </div>
-  </div>
+  </nav>
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
@@ -344,21 +629,21 @@
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
     const PROMPTPAY_ID = "0902853098"; // นายสมศักดิ์ จิตร์อ่อน (ธนาคารกรุงไทย)
     const OPEN_TIME_ISO = "2026-11-28T18:00:00+07:00"; // เปิดรับสมัครวันนี้ 18.00 น.
-    const BYPASS_COUNTDOWN = true; // <-- ตั้งเป็น true เพื่อเปิดฟอร์มเทสตอนนี้ (เทสเสร็จให้เปลี่ยนกลับเป็น false ก่อน 18.00 น.)
+    const BYPASS_COUNTDOWN = true; // <-- ตั้งเป็น true เพื่อเปิดฟอร์มเทสตอนนี้ (เทสเสร็จเปลี่ยนเป็น false ก่อน 18.00 น.)
     // ================================================
 
     const RACE_CLASSES = [
-      { id: 1,  code: "C1",  name: "รุ่นที่ 1 : OPEN ทั่วไป", fee: 1000, bibZone: "1-100" },
-      { id: 2,  code: "C2",  name: "รุ่นที่ 2 : VIP กิตติมศักดิ์", fee: 1000, bibZone: "101+" },
-      { id: 3,  code: "C3",  name: "รุ่นที่ 3 : มือใหม่ทั่วไป", fee: 800,  bibZone: "101+" },
-      { id: 4,  code: "C4",  name: "รุ่นที่ 4 : บังลม / ซุปเปอร์คัพ", fee: 800,  bibZone: "101+" },
-      { id: 5,  code: "C5",  name: "รุ่นที่ 5 : รถสูตร / โมโตครอส", fee: 800,  bibZone: "101+" },
-      { id: 6,  code: "C6",  name: "รุ่นที่ 6 : รุ่นอายุ 35 ปีขึ้นไป", fee: 800,  bibZone: "101+" },
-      { id: 7,  code: "C7",  name: "รุ่นที่ 7 : รุ่นอายุ 45 ปีขึ้นไป", fee: 800,  bibZone: "101+" },
-      { id: 8,  code: "C8",  name: "รุ่นที่ 8 : เยาวชน / มือใหม่หัดขี่", fee: 700,  bibZone: "101+" },
-      { id: 9,  code: "C9",  name: "รุ่นที่ 9 : ท้องถิ่น อ.ปาย", fee: 700,  bibZone: "101+" },
-      { id: 10, code: "C10", name: "รุ่นที่ 10 : ท้องถิ่นเฉพาะตำบล", fee: 600,  bibZone: "101+" },
-      { id: 11, code: "C11", name: "รุ่นที่ 11 : รุ่นพิเศษ / ขวัญใจโป่งสา", fee: 700,  bibZone: "101+" }
+      { id: 1,  name: "1. OPEN รถใหญ่", fee: 500, sub: "กลุ่ม BIB: OPEN • รับสูงสุด 100 คน" },
+      { id: 2,  name: "2. OPEN รถเล็ก", fee: 500, sub: "กลุ่ม BIB: OPEN • รับสูงสุด 100 คน" },
+      { id: 3,  name: "3. มือใหม่รถใหญ่", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 4,  name: "4. มือใหม่รถเล็ก", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 5,  name: "5. บังลม+ซุปเปอร์คัพ", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 6,  name: "6. VIP 40 ปีขึ้นไป", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 7,  name: "7. เยาวชน ไม่เกิน 20 ปี", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 8,  name: "8. ชนเผ่า", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 9,  name: "9. เลดี้", fee: 0,   sub: "สมัครฟรี • กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 10, name: "10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)", fee: 100, sub: "กลุ่ม BIB: ทั่วไป (101+) • บังคับเลือกตำบล" },
+      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
     ];
 
     // กติกาห้ามควบรุ่น: 1 ห้ามควบ 3,10 | 2 ห้ามควบ 4,10
@@ -370,47 +655,117 @@
       10: [1, 2]
     };
 
+    const STEP_SUBTITLES = {
+      1: "ขั้นตอน 1/5 • ตรวจสอบเบอร์โทร",
+      2: "ขั้นตอน 2/5 • ข้อมูลผู้สมัคร",
+      3: "ขั้นตอน 3/5 • เลือกรุ่นการแข่งขัน",
+      4: "ขั้นตอน 4/5 • ชำระเงินและแนบไฟล์",
+      5: "ขั้นตอน 5/5 • ตรวจสอบและยืนยัน"
+    };
+
+    let currentStep = 1;
     let selectedClassIds = [];
+    let slipBase64 = "";
     let riderPhotoBase64 = "";
     let cachedRoster = [];
 
     document.addEventListener("DOMContentLoaded", () => {
       initCountdown();
-      renderClassCheckboxes();
+      renderClassCards();
       populateRosterFilter();
       setInterval(() => {
-        document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        const clk = document.getElementById("liveClock");
+        if (clk) clk.textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
       }, 1000);
     });
 
     function initCountdown() {
       const box = document.getElementById("countdownBox");
-      const form = document.getElementById("regForm");
+      const wiz = document.getElementById("wizardContainer");
       if (BYPASS_COUNTDOWN) {
         box.classList.add("hidden");
-        form.classList.remove("hidden");
+        wiz.classList.remove("hidden");
         return;
       }
       const target = new Date(OPEN_TIME_ISO).getTime();
       const timer = setInterval(() => {
-        const now = Date.now();
-        const diff = target - now;
+        const diff = target - Date.now();
         if (diff <= 0) {
           clearInterval(timer);
           box.classList.add("hidden");
-          form.classList.remove("hidden");
+          wiz.classList.remove("hidden");
         } else {
           box.classList.remove("hidden");
-          form.classList.add("hidden");
-          const h = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, "0");
-          const m = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
-          const s = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
+          wiz.classList.add("hidden");
+          const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+          const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+          const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
           document.getElementById("countdownTimer").textContent = `${h}:${m}:${s}`;
         }
       }, 1000);
     }
 
-    function renderClassCheckboxes() {
+    function goToStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`stepPanel-${i}`).classList.toggle("hidden", i !== step);
+        const ind = document.getElementById(`stepInd-${i}`);
+        const num = ind.querySelector(".step-num");
+        const chk = ind.querySelector(".step-check");
+        const lbl = ind.querySelector(".step-label");
+
+        if (i < step) {
+          ind.className = "flex flex-col items-center opacity-100";
+          num.className = "step-num text-xl font-extrabold text-emerald-400";
+          lbl.className = "step-label text-[10px] font-semibold text-zinc-400 mt-0.5";
+          chk.classList.remove("hidden");
+        } else if (i === step) {
+          ind.className = "flex flex-col items-center opacity-100";
+          num.className = "step-num text-xl font-extrabold text-white";
+          lbl.className = "step-label text-[10px] font-bold text-lime-400 mt-0.5";
+          chk.classList.add("hidden");
+        } else {
+          ind.className = "flex flex-col items-center opacity-35";
+          num.className = "step-num text-xl font-extrabold text-zinc-500";
+          lbl.className = "step-label text-[10px] font-semibold text-zinc-500 mt-0.5";
+          chk.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("wizardProgressBar").style.width = `${step * 20}%`;
+      document.getElementById("stepSubtitle").textContent = STEP_SUBTITLES[step];
+      document.getElementById("topBackBtn").classList.toggle("hidden", step === 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevStep() {
+      if (currentStep > 1) goToStep(currentStep - 1);
+    }
+
+    function validateStep1() {
+      const phone = document.getElementById("phone").value.replace(/\D/g, "");
+      const alertBox = document.getElementById("phoneCheckAlert");
+      if (phone.length < 9) {
+        alertBox.className = "rounded-xl p-3 text-xs border border-red-500/50 bg-red-950/40 text-red-300";
+        alertBox.textContent = "⛔ กรุณากรอกเบอร์โทรศัพท์ให้ครบ 9-10 หลักครับ";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+      alertBox.classList.add("hidden");
+      goToStep(2);
+    }
+
+    function validateStep2() {
+      const name = document.getElementById("riderName").value.trim();
+      const bike = document.getElementById("bikeModel").value.trim();
+      const shirt = document.getElementById("shirtSize").value;
+      if (!name) return alert("กรุณากรอกชื่อ - นามสกุล นักแข่งครับ");
+      if (!bike) return alert("กรุณากรอกรุ่นรถที่ใช้แข่งขันครับ");
+      if (!shirt) return alert("กรุณาเลือกไซส์เสื้อที่ระลึกครับ");
+      goToStep(3);
+    }
+
+    function renderClassCards() {
       const container = document.getElementById("classListContainer");
       container.innerHTML = "";
 
@@ -422,32 +777,38 @@
       RACE_CLASSES.forEach(cls => {
         const isChecked = selectedClassIds.includes(cls.id);
         const isBlocked = !isChecked && blockedIds.has(cls.id);
+        const priceText = cls.fee === 0 ? "ฟรี" : `${cls.fee}.-`;
 
-        const label = document.createElement("label");
-        label.className = `flex items-center justify-between p-3 rounded-xl border text-sm transition select-none ${
+        const card = document.createElement("div");
+        card.onclick = () => { if (!isBlocked) toggleClass(cls.id); };
+        card.className = `p-4 rounded-2xl border transition select-none flex items-center justify-between gap-3 ${
           isBlocked
-            ? "bg-slate-100 border-red-300 text-slate-400 cursor-not-allowed opacity-75"
+            ? "bg-zinc-900/50 border-red-900/60 opacity-45 cursor-not-allowed"
             : isChecked
-            ? "bg-green-100/80 border-green-600 text-green-950 font-semibold cursor-pointer shadow-xs"
-            : "bg-white border-slate-200 hover:border-green-400 cursor-pointer"
+            ? "bg-emerald-950/40 border-emerald-500 cursor-pointer shadow-md shadow-emerald-950/40"
+            : "card-dark hover:border-zinc-700 cursor-pointer"
         }`;
 
-        label.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <input type="checkbox" value="${cls.id}" ${isChecked ? "checked" : ""} ${isBlocked ? "disabled" : ""}
-              onchange="toggleClass(${cls.id})"
-              class="w-4 h-4 accent-green-700 rounded" />
-            <div>
-              <div>${cls.name}</div>
-              ${isBlocked ? `<span class="text-[11px] text-red-600 font-medium">⛔ ห้ามลงควบกับรุ่นที่เลือก</span>` : ""}
+        card.innerHTML = `
+          <div class="space-y-0.5 pr-1">
+            <div class="text-sm font-extrabold italic ${isChecked ? "text-white" : "text-zinc-200"}">${cls.name}</div>
+            <div class="text-[11px] ${isBlocked ? "text-red-400 font-semibold" : "text-zinc-500"}">
+              ${isBlocked ? "⛔ ห้ามลงควบกับรุ่นที่เลือกไว้" : cls.sub}
             </div>
           </div>
-          <span class="font-bold ${isBlocked ? "text-slate-400" : "text-green-700"}">${cls.fee} ฿</span>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-base font-extrabold ${cls.fee === 0 ? "text-lime-400" : "text-emerald-400"}">${priceText}</span>
+            <div class="w-6 h-6 rounded-lg flex items-center justify-center border ${
+              isChecked
+                ? "bg-emerald-500 border-emerald-400 text-zinc-950 font-extrabold text-xs"
+                : "bg-zinc-900 border-zinc-700 text-transparent"
+            }">✓</div>
+          </div>
         `;
-        container.appendChild(label);
+        container.appendChild(card);
       });
 
-      updateFeeAndRules();
+      updateCalculations();
     }
 
     function toggleClass(id) {
@@ -456,41 +817,53 @@
       } else {
         selectedClassIds.push(id);
       }
-      renderClassCheckboxes();
+      renderClassCards();
     }
 
-    function updateFeeAndRules() {
-      document.getElementById("selectedCount").textContent = selectedClassIds.length;
-
+    function updateCalculations() {
       const subBox = document.getElementById("subdistrictBox");
-      const subInput = document.getElementById("subdistrict");
       if (selectedClassIds.includes(10)) {
         subBox.classList.remove("hidden");
-        subInput.required = true;
       } else {
         subBox.classList.add("hidden");
-        subInput.required = false;
-        subInput.value = "";
+        document.getElementById("subdistrict").value = "";
       }
 
       const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
       const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
-      document.getElementById("totalFeeDisplay").textContent = totalFee.toLocaleString();
 
-      const qrBox = document.getElementById("qrBox");
-      const bibText = document.getElementById("bibPreviewText");
+      document.getElementById("step3TotalPreview").textContent = totalFee === 0 && selectedClassIds.length > 0 ? "ฟรี" : `${totalFee.toLocaleString()}.-`;
+      document.getElementById("step4FeeDisplay").textContent = totalFee === 0 ? "ฟรี (0.-)" : `${totalFee.toLocaleString()}.-`;
 
-      if (totalFee > 0) {
-        const isOpen = selectedClassIds.includes(1);
-        bibText.textContent = isOpen
-          ? "สิทธิ์เลข BIB โซนรุ่น OPEN (หมายเลข 1 - 100)"
-          : "สิทธิ์เลข BIB โซนรุ่นทั่วไป (หมายเลข 101 ขึ้นไป)";
-        document.getElementById("promptpayQrImg").src = `https://promptpay.io/${PROMPTPAY_ID}/${totalFee}.png`;
-        qrBox.classList.remove("hidden");
+      const bankSec = document.getElementById("bankDetailSection");
+      const slipSec = document.getElementById("slipUploadSection");
+      if (totalFee === 0 && selectedClassIds.length > 0) {
+        bankSec.classList.add("hidden");
+        slipSec.classList.add("hidden");
       } else {
-        bibText.textContent = "กรุณาเลือกรุ่นเพื่อคำนวณยอดและสิทธิ์เลข BIB";
-        qrBox.classList.add("hidden");
+        bankSec.classList.remove("hidden");
+        slipSec.classList.remove("hidden");
+        const qrUrl = `https://promptpay.io/${PROMPTPAY_ID}/${totalFee}.png`;
+        document.getElementById("promptpayQrImg").src = qrUrl;
+        document.getElementById("downloadQrLink").href = qrUrl;
       }
+    }
+
+    function validateStep3() {
+      if (selectedClassIds.length === 0) {
+        return alert("กรุณากดเลือกรุ่นการแข่งขันอย่างน้อย 1 รุ่นครับ");
+      }
+      if (selectedClassIds.includes(10) && !document.getElementById("subdistrict").value) {
+        return alert("กรุณาเลือกตำบลภูมิลำเนาสำหรับรุ่นที่ 10 ด้วยครับ");
+      }
+      goToStep(4);
+    }
+
+    function copyAccountNumber() {
+      navigator.clipboard.writeText("0902853098");
+      const btn = document.getElementById("copyAccBtn");
+      btn.innerHTML = `<span class="text-lime-400">✓ คัดลอกแล้ว</span>`;
+      setTimeout(() => { btn.innerHTML = `<span>📋 คัดลอก</span>`; }, 2000);
     }
 
     function fileToBase64(file) {
@@ -502,34 +875,69 @@
       });
     }
 
-    async function previewRiderPhoto(event) {
-      const file = event.target.files[0];
+    async function handleSlipSelect(e) {
+      const file = e.target.files[0];
+      const dz = document.getElementById("slipDropzone");
       if (file) {
-        riderPhotoBase64 = await fileToBase64(file);
-      } else {
-        riderPhotoBase64 = "";
+        slipBase64 = await fileToBase64(file);
+        dz.className = "flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-emerald-500 bg-emerald-950/30 cursor-pointer transition";
+        document.getElementById("slipIcon").textContent = "🧾✅";
+        document.getElementById("slipStatusText").textContent = "แนบสลิปแล้ว";
+        document.getElementById("slipStatusText").className = "text-xs font-extrabold text-emerald-400";
+        document.getElementById("slipFileName").textContent = file.name;
       }
     }
 
-    document.getElementById("regForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (selectedClassIds.length === 0) {
-        alert("กรุณาเลือกรุ่นการแข่งขันอย่างน้อย 1 รุ่นครับ");
-        return;
+    async function handlePhotoSelect(e) {
+      const file = e.target.files[0];
+      const dz = document.getElementById("photoDropzone");
+      if (file) {
+        riderPhotoBase64 = await fileToBase64(file);
+        dz.className = "flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-emerald-500 bg-emerald-950/30 cursor-pointer transition";
+        document.getElementById("photoIcon").textContent = "📷✅";
+        document.getElementById("photoStatusText").textContent = "แนบรูปแล้ว";
+        document.getElementById("photoStatusText").className = "text-xs font-extrabold text-emerald-400";
+        document.getElementById("photoFileName").textContent = file.name;
+      }
+    }
+
+    function validateStep4() {
+      const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
+      const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+
+      if (totalFee > 0 && !slipBase64) {
+        return alert("กรุณาแนบสลิปโอนเงินก่อนไปขั้นตอนตรวจสอบครับ");
       }
 
-      const slipInput = document.getElementById("slipFile");
-      if (!slipInput.files[0]) {
-        alert("กรุณาแนบสลิปโอนเงินก่อนยืนยันครับ");
-        return;
+      const name = document.getElementById("riderName").value.trim();
+      const nick = document.getElementById("nickname").value.trim();
+      document.getElementById("sumName").textContent = name + (nick ? ` (${nick})` : "");
+      document.getElementById("sumClasses").textContent = selectedObjs.map(c => c.name).join(", ");
+      document.getElementById("sumPhone").textContent = document.getElementById("phone").value.trim();
+      document.getElementById("sumBike").textContent = document.getElementById("bikeModel").value.trim() || "-";
+      document.getElementById("sumTeam").textContent = document.getElementById("teamName").value.trim() || "อิสระ";
+      document.getElementById("sumShirt").textContent = document.getElementById("shirtSize").value;
+
+      const subVal = document.getElementById("subdistrict").value;
+      const subRow = document.getElementById("sumSubdistrictRow");
+      if (selectedClassIds.includes(10) && subVal) {
+        subRow.classList.remove("hidden");
+        document.getElementById("sumSubdistrict").textContent = subVal;
+      } else {
+        subRow.classList.add("hidden");
       }
 
-      const btn = document.getElementById("submitBtn");
+      document.getElementById("sumTotalFee").textContent = totalFee === 0 ? "ฟรี (0.-)" : `${totalFee.toLocaleString()}.-`;
+      goToStep(5);
+    }
+
+    // STEP 5: ส่งข้อมูลเข้า Google Apps Script -> เปิดหน้า Race Pass & Summary
+    async function submitRegistration() {
+      const btn = document.getElementById("submitFinalBtn");
       btn.disabled = true;
-      btn.innerHTML = "⏳ กำลังบันทึกข้อมูลและออกเลข BIB...";
+      btn.textContent = "⏳ กำลังบันทึกข้อมูลและออกเลข BIB...";
 
       try {
-        const slipBase64 = await fileToBase64(slipInput.files[0]);
         const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
         const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
 
@@ -544,7 +952,7 @@
           subdistrict: document.getElementById("subdistrict").value,
           classIds: selectedClassIds,
           classNames: selectedObjs.map(c => c.name).join(", "),
-          isOpenPrimary: selectedClassIds.includes(1),
+          isOpenPrimary: selectedClassIds.includes(1) || selectedClassIds.includes(2),
           totalFee: totalFee,
           slipBase64: slipBase64,
           riderPhotoBase64: riderPhotoBase64
@@ -558,10 +966,7 @@
         const result = await res.json();
 
         if (result.status === "success") {
-          openShowCard(result.bib, payload, selectedObjs);
-          document.getElementById("regForm").reset();
-          selectedClassIds = [];
-          renderClassCheckboxes();
+          showRegistrationResult(result.bib, payload, selectedObjs);
         } else {
           alert("เกิดข้อผิดพลาด: " + (result.message || "ไม่สามารถบันทึกได้"));
         }
@@ -569,17 +974,27 @@
         alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่อีกครั้ง (" + err.message + ")");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = "ยืนยันการสมัครและรับเลข BIB";
+        btn.textContent = "ยืนยันการสมัคร & รับเลข BIB ✓";
       }
-    });
+    }
 
-    function openShowCard(bib, payload, selectedObjs) {
-      document.getElementById("cardBibNumber").textContent = bib;
-      document.getElementById("cardRiderName").textContent = payload.riderName + (payload.nickname ? ` (${payload.nickname})` : "");
-      document.getElementById("cardTeamBike").textContent = [payload.teamName, payload.bikeModel].filter(Boolean).join(" • ") || "อิสระ";
-      document.getElementById("cardShirtSize").textContent = payload.shirtSize;
+    // แสดงหน้าผลลัพธ์หลังสมัครสำเร็จ (การ์ดโชว์ Race Pass + หน้าสรุป)
+    function showRegistrationResult(bib, payload, selectedObjs) {
+      document.getElementById("wizardContainer").classList.add("hidden");
+      document.getElementById("topBackBtn").classList.add("hidden");
+      document.getElementById("registrationResultView").classList.remove("hidden");
 
-      const bgLayer = document.getElementById("cardBgLayer");
+      const fullName = payload.riderName + (payload.nickname ? ` (${payload.nickname})` : "");
+      const teamBike = [payload.teamName, payload.bikeModel].filter(Boolean).join(" • ") || "อิสระ";
+
+      // 1. เติมข้อมูลลงการ์ด Race Pass
+      document.getElementById("passBibNumber").textContent = bib;
+      document.getElementById("passBibMini").textContent = `BIB ${bib}`;
+      document.getElementById("passRiderName").textContent = fullName;
+      document.getElementById("passTeamBike").textContent = teamBike;
+      document.getElementById("passShirtSize").textContent = payload.shirtSize;
+
+      const bgLayer = document.getElementById("passBgLayer");
       if (riderPhotoBase64) {
         bgLayer.style.backgroundImage = `url('${riderPhotoBase64}')`;
         bgLayer.classList.remove("hidden");
@@ -588,43 +1003,92 @@
         bgLayer.classList.add("hidden");
       }
 
-      const listEl = document.getElementById("cardClassesList");
-      listEl.innerHTML = selectedObjs.map(c =>
-        `<span class="bg-green-700/90 border border-lime-400/50 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">${c.name}</span>`
+      document.getElementById("passClassesList").innerHTML = selectedObjs.map(c =>
+        `<span class="bg-emerald-700/90 border border-lime-400/50 text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">${c.name}</span>`
       ).join("");
 
-      const modal = document.getElementById("showCardModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      // สร้าง QR Code เลข BIB แบบ Local (ไม่ติด CORS ตอนดาวน์โหลด)
+      const qr = new QRious({
+        value: `BIB:${bib}|${payload.riderName}|PONGSA_ENDURO_V2`,
+        size: 160,
+        foreground: "#022c22",
+        background: "#ffffff"
+      });
+      document.getElementById("passQrImage").src = qr.toDataURL();
+
+      // 2. เติมข้อมูลลงแท็บ "หน้าสรุป"
+      document.getElementById("resSumBib").textContent = bib;
+      document.getElementById("resSumName").textContent = fullName;
+      document.getElementById("resSumPhone").textContent = payload.phone;
+      document.getElementById("resSumBikeTeam").textContent = teamBike;
+      document.getElementById("resSumShirt").textContent = payload.shirtSize;
+      document.getElementById("resSumClasses").textContent = selectedObjs.map(c => c.name).join(", ");
+      document.getElementById("resSumFee").textContent = payload.totalFee === 0 ? "ฟรี (0.-)" : `${payload.totalFee.toLocaleString()}.-`;
+
+      switchResultMode("card");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function closeShowCard() {
-      const modal = document.getElementById("showCardModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      riderPhotoBase64 = "";
+    function switchResultMode(mode) {
+      const isCard = mode === "card";
+      document.getElementById("resultPanelCard").classList.toggle("hidden", !isCard);
+      document.getElementById("resultPanelSummary").classList.toggle("hidden", isCard);
+
+      document.getElementById("btnResultCard").className = isCard
+        ? "py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition"
+        : "py-2.5 px-3 rounded-xl text-zinc-400 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+
+      document.getElementById("btnResultSummary").className = !isCard
+        ? "py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition"
+        : "py-2.5 px-3 rounded-xl text-zinc-400 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
     }
 
-    function downloadShowCard() {
-      const card = document.getElementById("showCardCapture");
-      html2canvas(card, { scale: 2, useCORS: true, backgroundColor: "#022c22" }).then(canvas => {
+    function downloadRacePass() {
+      const card = document.getElementById("racePassCapture");
+      html2canvas(card, { scale: 2, useCORS: true, backgroundColor: "#041710" }).then(canvas => {
         const link = document.createElement("a");
-        link.download = `BIB-${document.getElementById("cardBibNumber").textContent}-PongSaEnduroV2.png`;
+        link.download = `BIB-${document.getElementById("passBibNumber").textContent}-SnapTime-PongSaV2.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
       });
     }
 
-    function switchTab(tabName) {
-      ["register", "roster", "timing"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
-        const btn = document.getElementById(`btn-tab-${t}`);
-        btn.className = t === tabName
-          ? "tab-active py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center"
-          : "tab-inactive py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center";
+    function startNewRegistration() {
+      ["phone", "riderName", "nickname", "bikeModel", "teamName", "shirtSize", "subdistrict"].forEach(id => {
+        document.getElementById(id).value = "";
       });
-      if (tabName === "roster") loadRosterData();
-      if (tabName === "timing") loadLeaderboard();
+      selectedClassIds = [];
+      slipBase64 = "";
+      riderPhotoBase64 = "";
+
+      document.getElementById("slipDropzone").className = "flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-zinc-700 bg-[#121614] cursor-pointer transition";
+      document.getElementById("slipIcon").textContent = "🧾";
+      document.getElementById("slipStatusText").textContent = "แตะเพื่อแนบสลิปโอนเงิน";
+      document.getElementById("slipStatusText").className = "text-xs font-bold text-zinc-300";
+      document.getElementById("slipFileName").textContent = "รองรับไฟล์รูปภาพ JPG / PNG";
+
+      document.getElementById("photoDropzone").className = "flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-zinc-700 bg-[#121614] cursor-pointer transition";
+      document.getElementById("photoIcon").textContent = "📷";
+      document.getElementById("photoStatusText").textContent = "แตะเพื่อแนบรูปนักแข่ง (ใช้ทำพื้นหลังการ์ด BIB)";
+      document.getElementById("photoStatusText").className = "text-xs font-bold text-zinc-300";
+      document.getElementById("photoFileName").textContent = "ไม่บังคับ • ข้ามได้";
+
+      renderClassCards();
+      document.getElementById("registrationResultView").classList.add("hidden");
+      document.getElementById("wizardContainer").classList.remove("hidden");
+      goToStep(1);
+    }
+
+    function switchMainView(viewName) {
+      ["register", "roster", "timing", "leaderboard"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+        const navBtn = document.getElementById(`nav-${v}`);
+        navBtn.className = v === viewName
+          ? "flex flex-col items-center justify-center py-1 text-emerald-400"
+          : "flex flex-col items-center justify-center py-1 text-zinc-500 hover:text-zinc-300";
+      });
+      if (viewName === "roster") loadRosterData();
+      if (viewName === "leaderboard") loadLeaderboard();
     }
 
     function populateRosterFilter() {
@@ -638,41 +1102,48 @@
     }
 
     async function loadRosterData() {
-      const tbody = document.getElementById("rosterTableBody");
-      tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">⏳ กำลังดึงข้อมูลรายชื่อ...</td></tr>`;
+      const container = document.getElementById("rosterCardsContainer");
+      container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังดึงรายชื่อนักแข่ง...</div>`;
       try {
         const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster`);
         const data = await res.json();
         cachedRoster = data.riders || [];
         renderRosterTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-red-500">โหลดรายชื่อไม่สำเร็จ กรุณากดรีเฟรช</td></tr>`;
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-red-400">โหลดรายชื่อไม่สำเร็จ กรุณากดรีเฟรช</div>`;
       }
     }
 
     function renderRosterTable() {
       const filterId = document.getElementById("filterClassSelect").value;
-      const tbody = document.getElementById("rosterTableBody");
+      const container = document.getElementById("rosterCardsContainer");
 
       const filtered = filterId === "ALL"
         ? cachedRoster
         : cachedRoster.filter(r => String(r.classIds).split(",").map(s => s.trim()).includes(filterId));
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีนักแข่งในรุ่นนี้</td></tr>`;
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีนักแข่งในรุ่นนี้</div>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => `
-        <tr class="hover:bg-green-50/70">
-          <td class="py-3 px-4 font-extrabold text-green-800 text-base">${r.bib}</td>
-          <td class="py-3 px-4 font-semibold text-slate-800">${r.riderName}</td>
-          <td class="py-3 px-4 text-xs text-slate-500">${r.teamName || "-"} <br/> <span class="text-slate-400">${r.bikeModel || ""}</span></td>
-          <td class="py-3 px-4 text-xs text-green-900">${r.classNames}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-100 text-green-800">ยืนยันแล้ว</span>
-          </td>
-        </tr>
+      container.innerHTML = filtered.map(r => `
+        <div class="card-dark rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-emerald-950 border border-emerald-600/50 flex flex-col items-center justify-center shrink-0">
+              <span class="text-[9px] text-emerald-400 font-bold">BIB</span>
+              <span class="text-base font-extrabold text-lime-400 leading-none">${r.bib}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${r.riderName}</p>
+              <p class="text-[11px] text-zinc-400 truncate">${[r.teamName, r.bikeModel].filter(Boolean).join(" • ") || "อิสระ"}</p>
+              <p class="text-[11px] text-emerald-400 truncate mt-0.5">${r.classNames}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-700/50 shrink-0">
+            ยืนยันแล้ว
+          </span>
+        </div>
       `).join("");
     }
 
@@ -681,10 +1152,7 @@
       const checkpoint = document.getElementById("checkpointSelect").value;
       const fb = document.getElementById("timingFeedback");
 
-      if (!bib) {
-        alert("กรุณากรอกเลข BIB ก่อนบันทึกเวลา");
-        return;
-      }
+      if (!bib) return alert("กรุณากรอกเลข BIB ก่อนบันทึกเวลา");
 
       const btn = document.getElementById("btnRecordTime");
       btn.disabled = true;
@@ -706,12 +1174,11 @@
         const data = await res.json();
         fb.classList.remove("hidden");
         if (data.status === "success") {
-          fb.className = "mt-3 text-xs font-bold text-center text-green-700";
-          fb.textContent = `✅ บันทึก BIB ${bib} (${checkpoint}) เวลา ${timeStr} เรียบร้อย`;
+          fb.className = "text-xs font-bold text-center p-2.5 rounded-xl bg-emerald-950/60 text-lime-400 border border-emerald-600/40";
+          fb.textContent = `✅ บันทึก BIB ${bib} (${checkpoint}) เวลา ${timeStr} สำเร็จ`;
           document.getElementById("bibInput").value = "";
-          loadLeaderboard();
         } else {
-          fb.className = "mt-3 text-xs font-bold text-center text-red-600";
+          fb.className = "text-xs font-bold text-center p-2.5 rounded-xl bg-red-950/60 text-red-300 border border-red-600/40";
           fb.textContent = `❌ ${data.message || "บันทึกไม่สำเร็จ"}`;
         }
       } catch (err) {
@@ -722,23 +1189,26 @@
     }
 
     async function loadLeaderboard() {
-      const tbody = document.getElementById("leaderboardBody");
+      const container = document.getElementById("leaderboardContainer");
       try {
         const res = await fetch(`${GAS_WEBAPP_URL}?action=getLeaderboard`);
         const data = await res.json();
         const logs = data.logs || [];
         if (logs.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลการจับเวลา</td></tr>`;
+          container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการจับเวลา</div>`;
           return;
         }
-        tbody.innerHTML = logs.map((row, idx) => `
-          <tr>
-            <td class="py-2.5 px-3 font-bold text-slate-600">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-extrabold text-green-800">${row.bib}</td>
-            <td class="py-2.5 px-3 font-medium">${row.riderName || "-"}</td>
-            <td class="py-2.5 px-3 text-xs"><span class="bg-slate-100 px-2 py-0.5 rounded font-semibold">${row.checkpoint}</span></td>
-            <td class="py-2.5 px-3 font-mono font-bold text-green-700">${row.readableTime}</td>
-          </tr>
+        container.innerHTML = logs.map((row, idx) => `
+          <div class="card-dark rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-zinc-800 text-xs font-extrabold text-zinc-300 flex items-center justify-center">${idx + 1}</span>
+              <div>
+                <p class="text-sm font-bold text-white"><span class="text-lime-400">BIB ${row.bib}</span> • ${row.riderName || "-"}</p>
+                <p class="text-[11px] text-zinc-400">${row.checkpoint}</p>
+              </div>
+            </div>
+            <span class="font-mono text-sm font-extrabold text-emerald-400">${row.readableTime}</span>
+          </div>
         `).join("");
       } catch (err) {
         console.error(err);
