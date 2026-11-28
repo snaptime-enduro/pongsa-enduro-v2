@@ -40,23 +40,28 @@
       inset: 0;
       background-size: cover;
       background-position: center top;
-      opacity: 0.52;
+      opacity: 0.72;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24">
 
-  <!-- Top Event Banner -->
-  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-950/60 px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center gap-2.5">
-      <button onclick="prevStep()" id="topBackBtn" class="hidden w-9 h-9 rounded-full bg-[#141a17] border border-emerald-800/60 flex items-center justify-center text-emerald-400 hover:bg-emerald-950 transition shrink-0">
+  <!-- Top Event Banner (ขยายชื่องานและวันที่ให้ใหญ่ชัดเจน) -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 py-3.5">
+    <div class="max-w-lg mx-auto flex items-center gap-3">
+      <button onclick="prevStep()" id="topBackBtn" class="hidden w-10 h-10 rounded-full bg-[#141a17] border border-emerald-700/70 flex items-center justify-center text-emerald-400 hover:bg-emerald-950 transition shrink-0 text-lg font-bold">
         ←
       </button>
-      <div class="flex-1 bg-emerald-950/40 border border-emerald-700/40 rounded-xl px-3.5 py-2 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold italic text-emerald-400 truncate">
-          มิตติ้งโป่งสาเอ็นดูโร่ V2 • 13 ธ.ค. 69
-        </span>
-        <span class="text-[10px] font-extrabold bg-lime-400 text-emerald-950 px-2 py-0.5 rounded ml-2 shrink-0">
+      <div class="flex-1 bg-gradient-to-r from-emerald-950/90 to-[#111915] border border-emerald-600/50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 shadow-md">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold italic text-white leading-tight tracking-tight">
+            มิตติ้งโป่งสาเอ็นดูโร่ V2
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-lime-400 mt-0.5">
+            📅 13 ธันวาคม 2569 • ณ อบต.โป่งสา อ.ปาย
+          </p>
+        </div>
+        <span class="text-[10px] font-black bg-lime-400 text-emerald-950 px-2.5 py-1 rounded-lg shrink-0 tracking-wider">
           SNAPTIME
         </span>
       </div>
@@ -157,7 +162,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: ข้อมูลผู้สมัคร -->
+        <!-- STEP 2: ข้อมูลผู้สมัคร (เอาชื่อเล่น/ฉายา และไซส์เสื้อออก) -->
         <div id="stepPanel-2" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 2/5</span>
@@ -170,29 +175,12 @@
               <input type="text" id="riderName" placeholder="เช่น นายสมชาย ใจดี" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-zinc-300 mb-1">ชื่อเล่น / ฉายา</label>
-              <input type="text" id="nickname" placeholder="เช่น ชิน ขุนสา" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
-            </div>
-            <div>
               <label class="block text-xs font-semibold text-zinc-300 mb-1">รุ่นรถ <span class="text-emerald-400">*</span></label>
               <input type="text" id="bikeModel" placeholder="เช่น CRF 250 / KLX 230 / YZ 250F" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-zinc-300 mb-1">ทีม / ชมรม</label>
               <input type="text" id="teamName" placeholder="เช่น ชมรมเอ็นดูโร่บ้านขุนสาใน" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-zinc-300 mb-1">ไซส์เสื้อที่ระลึก <span class="text-emerald-400">*</span></label>
-              <select id="shirtSize" class="input-dark w-full rounded-2xl px-4 py-3 text-sm font-medium">
-                <option value="">-- เลือกไซส์เสื้อ --</option>
-                <option value="S">S (อก 36")</option>
-                <option value="M">M (อก 38")</option>
-                <option value="L">L (อก 40")</option>
-                <option value="XL">XL (อก 42")</option>
-                <option value="2XL">2XL (อก 44")</option>
-                <option value="3XL">3XL (อก 46")</option>
-                <option value="4XL">4XL (อก 48")</option>
-              </select>
             </div>
           </div>
 
@@ -206,7 +194,7 @@
           </div>
         </div>
 
-        <!-- STEP 3: เลือกรุ่นการแข่งขัน -->
+        <!-- STEP 3: เลือกรุ่นการแข่งขัน + เลือกเสื้อตามเงื่อนไขรุ่น -->
         <div id="stepPanel-3" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 3/5</span>
@@ -227,6 +215,46 @@
               <option value="ต.บ่อแก้ว">ต.บ่อแก้ว</option>
               <option value="ต.แม่สาบ">ต.แม่สาบ</option>
             </select>
+          </div>
+
+          <!-- ส่วนจัดการเสื้อที่ระลึก (แยกเงื่อนไข รุ่น 1-4 ฟรี vs รุ่น 5-11 ซื้อเพิ่ม +100 บาท) -->
+          <div id="shirtOptionSection" class="hidden card-dark rounded-2xl p-4 border-emerald-600/40 space-y-3">
+            <!-- กรณีเลือกรุ่น 1-4: ได้เสื้อฟรี เลือกไซส์ได้เลย -->
+            <div id="freeShirtNotice" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-lime-400">👕 สิทธิ์เสื้อที่ระลึก (ฟรีสำหรับรุ่น 1–4)</span>
+                <span class="text-[11px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-700/50">รวมในค่าสมัครแล้ว</span>
+              </div>
+            </div>
+
+            <!-- กรณีเลือกรุ่น 5-11 เท่านั้น: ให้ติ๊กซื้อเพิ่ม +100 บาท -->
+            <div id="paidShirtToggleBox" class="hidden">
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" id="buyShirtCheckbox" onchange="toggleBuyShirt()" class="w-5 h-5 accent-emerald-500 rounded" />
+                  <div>
+                    <div class="text-sm font-bold text-white">ซื้อเสื้อที่ระลึกเพิ่ม</div>
+                    <div class="text-[11px] text-zinc-400">เฉพาะรุ่น 5–11 หากต้องการรับเสื้อที่ระลึก</div>
+                  </div>
+                </div>
+                <span class="text-sm font-extrabold text-lime-400">+100.- / ตัว</span>
+              </label>
+            </div>
+
+            <!-- Dropdown เลือกไซส์เสื้อ -->
+            <div id="shirtSizeSelectWrapper" class="hidden pt-1">
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">เลือกไซส์เสื้อที่ระลึก <span class="text-emerald-400">*</span></label>
+              <select id="shirtSize" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                <option value="">-- เลือกไซส์เสื้อ --</option>
+                <option value="S">S (อก 36")</option>
+                <option value="M">M (อก 38")</option>
+                <option value="L">L (อก 40")</option>
+                <option value="XL">XL (อก 42")</option>
+                <option value="2XL">2XL (อก 44")</option>
+                <option value="3XL">3XL (อก 46")</option>
+                <option value="4XL">4XL (อก 48")</option>
+              </select>
+            </div>
           </div>
 
           <div class="flex gap-2.5 pt-2">
@@ -343,7 +371,7 @@
               <span id="sumTeam" class="font-bold text-white text-right">-</span>
             </div>
             <div class="py-2.5 flex justify-between gap-4">
-              <span class="text-zinc-400 shrink-0">ไซส์เสื้อ</span>
+              <span class="text-zinc-400 shrink-0">เสื้อที่ระลึก</span>
               <span id="sumShirt" class="font-bold text-white text-right">-</span>
             </div>
             <div id="sumSubdistrictRow" class="hidden py-2.5 flex justify-between gap-4">
@@ -387,12 +415,13 @@
           </button>
         </div>
 
-        <!-- โหมด A: การ์ดโชว์ (แก้บั๊ก html2canvas ตัดตัวหนังสือแล้ว) -->
+        <!-- โหมด A: การ์ดโชว์ (เปิดพื้นที่ตรงกลางโล่ง ไม่บังหน้านักแข่ง แสดงเฉพาะชื่อนักแข่งด้านล่าง) -->
         <div id="resultPanelCard" class="flex flex-col items-center space-y-4">
 
           <div id="racePassCapture" class="rounded-3xl border-2 border-emerald-500/60 shadow-2xl text-white">
             <div id="passBgLayer" class="hidden"></div>
-            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/75 via-emerald-950/45 to-[#04140e]"></div>
+            <!-- ไล่เฉดมืดเฉพาะส่วนบนและล่างสุด ตรงกลางใสเห็นหน้านักแข่งชัดเจน -->
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-transparent to-[#04140e]/95"></div>
 
             <!-- แถบหัวบัตร -->
             <div class="relative z-10 p-5 flex items-start justify-between gap-2">
@@ -403,39 +432,31 @@
                     SNAPTIME RACE PASS
                   </span>
                 </div>
-                <h3 class="text-lg font-extrabold italic leading-normal text-white">
+                <h3 class="text-lg font-extrabold italic leading-normal text-white drop-shadow">
                   มิตติ้งโป่งสาเอ็นดูโร่ V2
                 </h3>
                 <p class="text-[11px] leading-normal text-emerald-200/95">13 ธันวาคม 2569 • อ.ปาย จ.แม่ฮ่องสอน</p>
               </div>
 
-              <!-- ป้ายเลข BIB (จัด layout แบบ block ป้องกันตัวเลขจมขอบ) -->
+              <!-- ป้ายเลข BIB -->
               <div class="bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 rounded-2xl px-4 py-2.5 text-center shadow-lg border border-white/40 shrink-0">
                 <div class="text-[10px] font-black tracking-widest uppercase leading-normal">BIB</div>
                 <div id="passBibNumber" class="text-3xl font-black leading-normal pt-0.5">---</div>
               </div>
             </div>
 
-            <!-- พื้นที่โชว์รูปนักแข่งตรงกลาง + แถบสถานะ -->
-            <div class="relative z-10 px-5 pt-24 pb-4 space-y-3">
+            <!-- พื้นที่โล่งตรงกลางสำหรับโชว์หน้านักแข่ง + แถบชื่อนักแข่งชิดด้านล่าง -->
+            <div class="relative z-10 px-5 pt-48 pb-4 space-y-2.5">
               <div>
-                <span class="inline-block bg-emerald-900/80 border border-lime-400/60 px-3.5 py-1.5 rounded-full text-[11px] font-extrabold italic text-lime-300 leading-normal">
-                  ● ยืนยันสิทธิ์เข้าสนามแล้ว
+                <span class="inline-block bg-emerald-950/85 border border-lime-400/70 px-3.5 py-1 rounded-full text-[11px] font-extrabold italic text-lime-300 leading-normal shadow">
+                  ● ลงทะเบียนสำเร็จแล้ว
                 </span>
               </div>
 
-              <!-- กล่องข้อมูลนักแข่ง (ถอด truncate ออก ป้องกันสระบน-ล่างโดนตัด) -->
-              <div class="bg-black/65 border border-white/15 rounded-2xl p-4 space-y-2.5">
-                <div class="space-y-0.5">
-                  <div class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase leading-normal">RIDER / นักแข่ง</div>
-                  <div id="passRiderName" class="text-xl font-extrabold text-white leading-normal break-words py-0.5">ชื่อนักแข่ง</div>
-                  <div id="passTeamBike" class="text-xs text-zinc-200 leading-normal break-words">ทีม / รถแข่ง</div>
-                </div>
-
-                <div class="pt-2 border-t border-white/15 space-y-1.5">
-                  <div class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase leading-normal">REGISTERED CLASSES</div>
-                  <div id="passClassesList" class="flex flex-wrap gap-1.5"></div>
-                </div>
+              <!-- แสดงเฉพาะชื่อนักแข่ง ไม่บังใบหน้า -->
+              <div class="bg-black/65 border border-white/15 rounded-2xl px-4 py-3">
+                <div class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase leading-normal">RIDER / นักแข่ง</div>
+                <div id="passRiderName" class="text-xl font-extrabold text-white leading-normal break-words pt-0.5">ชื่อนักแข่ง</div>
               </div>
             </div>
 
@@ -455,7 +476,7 @@
                 <div class="text-xs font-extrabold italic text-lime-400 leading-normal">สแกนเช็กอิน & จับเวลาวันแข่ง</div>
                 <div class="text-[10px] text-zinc-300 leading-normal">แสดงบัตรนี้ต่อจุดปล่อยตัวและรับป้ายเบอร์หน้างาน • <span id="passBibMini" class="font-bold text-white">BIB -</span></div>
                 <div class="pt-0.5 flex items-center justify-between text-[10px] text-emerald-400/90 font-semibold leading-normal">
-                  <span>เสื้อไซส์: <strong id="passShirtSize" class="text-white">-</strong></span>
+                  <span>เสื้อ: <strong id="passShirtSize" class="text-white">-</strong></span>
                   <span>SNAPTIME TIMING</span>
                 </div>
               </div>
@@ -503,7 +524,7 @@
                 <span id="resSumBikeTeam" class="font-bold text-white text-right">-</span>
               </div>
               <div class="py-2.5 flex justify-between gap-4">
-                <span class="text-zinc-400">ไซส์เสื้อ</span>
+                <span class="text-zinc-400">เสื้อที่ระลึก</span>
                 <span id="resSumShirt" class="font-bold text-white text-right">-</span>
               </div>
               <div class="py-2.5 flex justify-between gap-4">
@@ -631,10 +652,10 @@
     // ================================================
 
     const RACE_CLASSES = [
-      { id: 1,  name: "1. OPEN รถใหญ่", fee: 500, sub: "กลุ่ม BIB: OPEN • รับสูงสุด 100 คน" },
-      { id: 2,  name: "2. OPEN รถเล็ก", fee: 500, sub: "กลุ่ม BIB: OPEN • รับสูงสุด 100 คน" },
-      { id: 3,  name: "3. มือใหม่รถใหญ่", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
-      { id: 4,  name: "4. มือใหม่รถเล็ก", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 1,  name: "1. OPEN รถใหญ่", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
+      { id: 2,  name: "2. OPEN รถเล็ก", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
+      { id: 3,  name: "3. มือใหม่รถใหญ่", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
+      { id: 4,  name: "4. มือใหม่รถเล็ก", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
       { id: 5,  name: "5. บังลม+ซุปเปอร์คัพ", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 6,  name: "6. VIP 40 ปีขึ้นไป", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 7,  name: "7. เยาวชน ไม่เกิน 20 ปี", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
@@ -644,18 +665,22 @@
       { id: 11, name: "11. ท่องเที่ยวแอ่วดอย", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
     ];
 
+    // กติกาห้ามควบรุ่นใหม่:
+    // รุ่นที่ 1 ห้ามควบ 2, 3, 4, 5, 10
+    // รุ่นที่ 2 ห้ามควบ 1, 3, 4, 10
     const FORBIDDEN_PAIRS = {
-      1: [3, 10],
-      3: [1],
-      2: [4, 10],
-      4: [2],
+      1: [2, 3, 4, 5, 10],
+      2: [1, 3, 4, 10],
+      3: [1, 2],
+      4: [1, 2],
+      5: [1],
       10: [1, 2]
     };
 
     const STEP_SUBTITLES = {
       1: "ขั้นตอน 1/5 • ตรวจสอบเบอร์โทร",
       2: "ขั้นตอน 2/5 • ข้อมูลผู้สมัคร",
-      3: "ขั้นตอน 3/5 • เลือกรุ่นการแข่งขัน",
+      3: "ขั้นตอน 3/5 • เลือกรุ่นการแข่งขัน & เสื้อ",
       4: "ขั้นตอน 4/5 • ชำระเงินและแนบไฟล์",
       5: "ขั้นตอน 5/5 • ตรวจสอบและยืนยัน"
     };
@@ -755,10 +780,8 @@
     function validateStep2() {
       const name = document.getElementById("riderName").value.trim();
       const bike = document.getElementById("bikeModel").value.trim();
-      const shirt = document.getElementById("shirtSize").value;
       if (!name) return alert("กรุณากรอกชื่อ - นามสกุล นักแข่งครับ");
       if (!bike) return alert("กรุณากรอกรุ่นรถที่ใช้แข่งขันครับ");
-      if (!shirt) return alert("กรุณาเลือกไซส์เสื้อที่ระลึกครับ");
       goToStep(3);
     }
 
@@ -817,7 +840,34 @@
       renderClassCards();
     }
 
+    function toggleBuyShirt() {
+      updateCalculations();
+    }
+
+    // คำนวณยอดเงิน & เงื่อนไขเสื้อที่ระลึก (รุ่น 1-4 ฟรี / รุ่น 5-11 ซื้อเพิ่ม +100 บาท)
+    function hasFreeShirtClass() {
+      return selectedClassIds.some(id => [1, 2, 3, 4].includes(id));
+    }
+
+    function getShirtSummary() {
+      const freeShirt = hasFreeShirtClass();
+      const buyExtra = document.getElementById("buyShirtCheckbox").checked;
+      const size = document.getElementById("shirtSize").value;
+
+      if (selectedClassIds.length === 0) {
+        return { active: false, extraCost: 0, label: "-" };
+      }
+      if (freeShirt) {
+        return { active: true, extraCost: 0, label: size ? `${size} (ฟรีรุ่น 1–4)` : "-" };
+      }
+      if (buyExtra) {
+        return { active: true, extraCost: 100, label: size ? `${size} (+100.-)` : "-" };
+      }
+      return { active: false, extraCost: 0, label: "ไม่รับเสื้อ" };
+    }
+
     function updateCalculations() {
+      // แสดง/ซ่อนช่องตำบลสำหรับรุ่น 10
       const subBox = document.getElementById("subdistrictBox");
       if (selectedClassIds.includes(10)) {
         subBox.classList.remove("hidden");
@@ -826,8 +876,40 @@
         document.getElementById("subdistrict").value = "";
       }
 
+      // จัดการ UI ส่วนเลือกเสื้อใน Step 3
+      const shirtSec = document.getElementById("shirtOptionSection");
+      const freeNotice = document.getElementById("freeShirtNotice");
+      const paidToggleBox = document.getElementById("paidShirtToggleBox");
+      const sizeWrapper = document.getElementById("shirtSizeSelectWrapper");
+      const buyCheckbox = document.getElementById("buyShirtCheckbox");
+
+      if (selectedClassIds.length === 0) {
+        shirtSec.classList.add("hidden");
+        buyCheckbox.checked = false;
+        document.getElementById("shirtSize").value = "";
+      } else {
+        shirtSec.classList.remove("hidden");
+        if (hasFreeShirtClass()) {
+          freeNotice.classList.remove("hidden");
+          paidToggleBox.classList.add("hidden");
+          sizeWrapper.classList.remove("hidden");
+          buyCheckbox.checked = false;
+        } else {
+          freeNotice.classList.add("hidden");
+          paidToggleBox.classList.remove("hidden");
+          if (buyCheckbox.checked) {
+            sizeWrapper.classList.remove("hidden");
+          } else {
+            sizeWrapper.classList.add("hidden");
+            document.getElementById("shirtSize").value = "";
+          }
+        }
+      }
+
       const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
-      const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+      const classFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+      const shirtInfo = getShirtSummary();
+      const totalFee = classFee + shirtInfo.extraCost;
 
       document.getElementById("step3TotalPreview").textContent = totalFee === 0 && selectedClassIds.length > 0 ? "ฟรี" : `${totalFee.toLocaleString()}.-`;
       document.getElementById("step4FeeDisplay").textContent = totalFee === 0 ? "ฟรี (0.-)" : `${totalFee.toLocaleString()}.-`;
@@ -852,6 +934,10 @@
       }
       if (selectedClassIds.includes(10) && !document.getElementById("subdistrict").value) {
         return alert("กรุณาเลือกตำบลภูมิลำเนาสำหรับรุ่นที่ 10 ด้วยครับ");
+      }
+      const shirtInfo = getShirtSummary();
+      if (shirtInfo.active && !document.getElementById("shirtSize").value) {
+        return alert("กรุณาเลือกไซส์เสื้อที่ระลึกด้วยครับ");
       }
       goToStep(4);
     }
@@ -900,20 +986,19 @@
 
     function validateStep4() {
       const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
-      const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+      const shirtInfo = getShirtSummary();
+      const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + shirtInfo.extraCost;
 
       if (totalFee > 0 && !slipBase64) {
         return alert("กรุณาแนบสลิปโอนเงินก่อนไปขั้นตอนตรวจสอบครับ");
       }
 
-      const name = document.getElementById("riderName").value.trim();
-      const nick = document.getElementById("nickname").value.trim();
-      document.getElementById("sumName").textContent = name + (nick ? ` (${nick})` : "");
+      document.getElementById("sumName").textContent = document.getElementById("riderName").value.trim();
       document.getElementById("sumClasses").textContent = selectedObjs.map(c => c.name).join(", ");
       document.getElementById("sumPhone").textContent = document.getElementById("phone").value.trim();
       document.getElementById("sumBike").textContent = document.getElementById("bikeModel").value.trim() || "-";
       document.getElementById("sumTeam").textContent = document.getElementById("teamName").value.trim() || "อิสระ";
-      document.getElementById("sumShirt").textContent = document.getElementById("shirtSize").value;
+      document.getElementById("sumShirt").textContent = shirtInfo.label;
 
       const subVal = document.getElementById("subdistrict").value;
       const subRow = document.getElementById("sumSubdistrictRow");
@@ -935,16 +1020,17 @@
 
       try {
         const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
-        const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+        const shirtInfo = getShirtSummary();
+        const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + shirtInfo.extraCost;
 
         const payload = {
           action: "register",
           riderName: document.getElementById("riderName").value.trim(),
-          nickname: document.getElementById("nickname").value.trim(),
+          nickname: "",
           phone: document.getElementById("phone").value.trim(),
           teamName: document.getElementById("teamName").value.trim(),
           bikeModel: document.getElementById("bikeModel").value.trim(),
-          shirtSize: document.getElementById("shirtSize").value,
+          shirtSize: shirtInfo.label,
           subdistrict: document.getElementById("subdistrict").value,
           classIds: selectedClassIds,
           classNames: selectedObjs.map(c => c.name).join(", "),
@@ -979,13 +1065,12 @@
       document.getElementById("topBackBtn").classList.add("hidden");
       document.getElementById("registrationResultView").classList.remove("hidden");
 
-      const fullName = payload.riderName + (payload.nickname ? ` (${payload.nickname})` : "");
       const teamBike = [payload.teamName, payload.bikeModel].filter(Boolean).join(" • ") || "อิสระ";
 
+      // การ์ดโชว์: แสดงเฉพาะชื่อนักแข่ง ไม่บังใบหน้า
       document.getElementById("passBibNumber").textContent = bib;
       document.getElementById("passBibMini").textContent = `BIB ${bib}`;
-      document.getElementById("passRiderName").textContent = fullName;
-      document.getElementById("passTeamBike").textContent = teamBike;
+      document.getElementById("passRiderName").textContent = payload.riderName;
       document.getElementById("passShirtSize").textContent = payload.shirtSize;
 
       const bgLayer = document.getElementById("passBgLayer");
@@ -997,10 +1082,6 @@
         bgLayer.classList.add("hidden");
       }
 
-      document.getElementById("passClassesList").innerHTML = selectedObjs.map(c =>
-        `<span class="inline-block bg-emerald-700/95 border border-lime-400/60 text-white text-[10px] px-2.5 py-1 rounded-md font-semibold leading-normal">${c.name}</span>`
-      ).join("");
-
       const qr = new QRious({
         value: `BIB:${bib}|${payload.riderName}|PONGSA_ENDURO_V2`,
         size: 160,
@@ -1009,8 +1090,9 @@
       });
       document.getElementById("passQrImage").src = qr.toDataURL();
 
+      // หน้าสรุปข้อมูล
       document.getElementById("resSumBib").textContent = bib;
-      document.getElementById("resSumName").textContent = fullName;
+      document.getElementById("resSumName").textContent = payload.riderName;
       document.getElementById("resSumPhone").textContent = payload.phone;
       document.getElementById("resSumBikeTeam").textContent = teamBike;
       document.getElementById("resSumShirt").textContent = payload.shirtSize;
@@ -1046,9 +1128,10 @@
     }
 
     function startNewRegistration() {
-      ["phone", "riderName", "nickname", "bikeModel", "teamName", "shirtSize", "subdistrict"].forEach(id => {
+      ["phone", "riderName", "bikeModel", "teamName", "shirtSize", "subdistrict"].forEach(id => {
         document.getElementById(id).value = "";
       });
+      document.getElementById("buyShirtCheckbox").checked = false;
       selectedClassIds = [];
       slipBase64 = "";
       riderPhotoBase64 = "";
