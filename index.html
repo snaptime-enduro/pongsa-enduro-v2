@@ -69,22 +69,22 @@
         </div>
       </div>
 
-      <!-- แถบเมนูด้านบน (ย้ายจากด้านล่างขึ้นมา ตัดจับเวลาออก และเปลี่ยนชื่อเมนู) -->
+      <!-- แถบเมนูด้านบน (สมัครแข่ง | ดูรายชื่อและเบอร์ | รายละเอียดงาน) -->
       <nav class="card-dark p-1 rounded-xl grid grid-cols-3 gap-1">
         <button onclick="switchMainView('register')" id="nav-register"
-          class="py-2 px-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition">
+          class="py-2 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition">
           <span>🏁</span>
           <span>สมัครแข่ง</span>
         </button>
         <button onclick="switchMainView('roster')" id="nav-roster"
-          class="py-2 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          class="py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
           <span>📋</span>
           <span class="truncate">ดูรายชื่อและเบอร์</span>
         </button>
-        <button onclick="switchMainView('leaderboard')" id="nav-leaderboard"
-          class="py-2 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
-          <span>🏆</span>
-          <span>แรงกิ้ง</span>
+        <button onclick="switchMainView('info')" id="nav-info"
+          class="py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          <span>📌</span>
+          <span class="truncate">รายละเอียดงาน</span>
         </button>
       </nav>
     </div>
@@ -586,21 +586,151 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: ผลแข่ง / แรงกิ้ง ==================== -->
-    <section id="view-leaderboard" class="hidden space-y-4">
-      <div class="card-dark rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-extrabold italic text-white">ตารางอันดับเวลา Live</h2>
-          <p class="text-[11px] text-zinc-400">แสดงเวลาที่บันทึกล่าสุด 100 อันดับ</p>
+    <!-- ==================== VIEW 3: รายละเอียดงาน ==================== -->
+    <section id="view-info" class="hidden space-y-4">
+
+      <!-- 1. ข้อมูลสนามและพิกัด -->
+      <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">ข้อมูลการแข่งขัน</span>
+            <h2 class="text-xl font-extrabold italic text-white mt-0.5">มิตติ้งโป่งสาเอ็นดูโร่ V2</h2>
+            <p class="text-xs text-zinc-300 mt-1">🗓️ วันอาทิตย์ที่ 13 ธันวาคม 2569</p>
+            <p class="text-xs text-zinc-300 mt-0.5">📍 ณ องค์การบริหารส่วนตำบลโป่งสา อ.ปาย จ.แม่ฮ่องสอน</p>
+          </div>
         </div>
-        <button onclick="loadLeaderboard()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-zinc-950 text-xs font-extrabold">
-          🔄 อัปเดตผล
-        </button>
+
+        <a href="https://maps.google.com/?q=องค์การบริหารส่วนตำบลโป่งสา+อำเภอปาย+จังหวัดแม่ฮ่องสอน" target="_blank"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/70 border border-emerald-500/50 text-lime-400 font-bold text-xs flex items-center justify-center gap-2 transition">
+          <span>🗺️ เปิดพิกัดสนามบน Google Maps</span>
+          <span>↗</span>
+        </a>
       </div>
 
-      <div id="leaderboardContainer" class="space-y-2">
-        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการจับเวลา</div>
+      <!-- 2. เบอร์โทรติดต่อคณะผู้จัดงาน -->
+      <div class="card-dark rounded-2xl p-4 space-y-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">ORGANIZER CONTACTS</span>
+          <h3 class="text-base font-extrabold italic text-white">ติดต่อคณะผู้จัดงาน</h3>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- หัวหน้าทีม -->
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-400 block">หัวหน้าทีมผู้จัดงาน</span>
+              <span class="text-sm font-bold text-white">นายกไหว</span>
+              <span class="text-xs text-zinc-400 block font-mono mt-0.5">064-2462559</span>
+            </div>
+            <a href="tel:0642462559" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-extrabold text-xs shrink-0 transition">
+              📞 โทรออก
+            </a>
+          </div>
+
+          <!-- ฝ่ายการเงิน -->
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-400 block">ฝ่ายการเงิน</span>
+              <span class="text-sm font-bold text-white">อ้ายศักดิ์</span>
+              <span class="text-xs text-zinc-400 block font-mono mt-0.5">090-2853098</span>
+            </div>
+            <a href="tel:0902853098" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-extrabold text-xs shrink-0 transition">
+              📞 โทรออก
+            </a>
+          </div>
+
+          <!-- ฝ่ายระบบลงทะเบียน -->
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-400 block">ฝ่ายระบบลงทะเบียน (SnapTime)</span>
+              <span class="text-sm font-bold text-white">น้องชิน</span>
+              <span class="text-xs text-zinc-400 block font-mono mt-0.5">093-6946400</span>
+            </div>
+            <a href="tel:0936946400" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-extrabold text-xs shrink-0 transition">
+              📞 โทรออก
+            </a>
+          </div>
+        </div>
       </div>
+
+      <!-- 3. ตารางค่าสมัครและเงินรางวัล -->
+      <div class="card-dark rounded-2xl p-4 space-y-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">CLASSES & PRIZES</span>
+          <h3 class="text-base font-extrabold italic text-white">ตารางค่าสมัครและเงินรางวัลทั้ง 11 รุ่น</h3>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-zinc-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-emerald-950 text-lime-400 font-bold">
+                <th class="py-2.5 px-2.5">รุ่น / รายการ</th>
+                <th class="py-2.5 px-2 text-center">ค่าสมัคร</th>
+                <th class="py-2.5 px-2.5">เงินรางวัล & ถ้วย</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/80 text-zinc-200">
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">1. OPEN รถใหญ่ 201 CC ขึ้นไป</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">500.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 2,000 | ที่ 2: 1,200 | ที่ 3: 800 | ที่ 4: 700 | ที่ 5: 600 | ที่ 6–7: ถ้วย <span class="text-lime-400">(แถมเสื้อฟรี)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">2. OPEN รถเล็ก ไม่เกิน 200 CC</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">500.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 2,000 | ที่ 2: 1,200 | ที่ 3: 800 | ที่ 4: 700 | ที่ 5: 600 | ที่ 6–7: ถ้วย <span class="text-lime-400">(แถมเสื้อฟรี)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">3. มือใหม่รถใหญ่ รถใหญ่ 201 CC ขึ้นไป</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">500.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 2,000 | ที่ 2: 1,200 | ที่ 3: 800 | ที่ 4: 700 | ที่ 5: 600 | ที่ 6–7: ถ้วย <span class="text-lime-400">(แถมเสื้อฟรี)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">4. มือใหม่รถเล็ก ไม่เกิน 200 CC</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">500.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 2,000 | ที่ 2: 1,200 | ที่ 3: 800 | ที่ 4: 700 | ที่ 5: 600 | ที่ 6–7: ถ้วย <span class="text-lime-400">(แถมเสื้อฟรี)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">5. บังลม+ซุปเปอร์คัพ</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">6. VIP 40 ปีขึ้นไป</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">7. เยาวชน ไม่เกิน 20 ปี</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">8. ชนเผ่า</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">9. เลดี้ (ฟรีค่าสมัคร)</td>
+                <td class="py-2.5 px-2 text-center font-bold text-lime-400">ฟรี</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">100.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 500 | ที่ 2: 400 | ที่ 3: 300 | ที่ 4: 200 | ที่ 5: 100 | ที่ 6–7: ถ้วย</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">11. ท่องเที่ยวแอ่วดอย (ถ้วย 50 ใบ)</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-lime-400 font-semibold">ถ้วยรางวัล 50 ใบ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-zinc-400">* หมายเหตุ: รุ่นที่ 5–11 สามารถสั่งซื้อเสื้อที่ระลึกเพิ่มได้ในขั้นตอนสมัคร ตัวละ 100 บาท</p>
+      </div>
+
     </section>
 
   </main>
@@ -615,19 +745,22 @@
     // ================================================
 
     const RACE_CLASSES = [
-      { id: 1,  name: "1. OPEN รถใหญ่", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
-      { id: 2,  name: "2. OPEN รถเล็ก", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
-      { id: 3,  name: "3. มือใหม่รถใหญ่", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
-      { id: 4,  name: "4. มือใหม่รถเล็ก", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
+      { id: 1,  name: "1. OPEN รถใหญ่ 201 CC ขึ้นไป", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
+      { id: 2,  name: "2. OPEN รถเล็ก ไม่เกิน 200 CC", fee: 500, sub: "กลุ่ม BIB: OPEN • แถมเสื้อที่ระลึกฟรี" },
+      { id: 3,  name: "3. มือใหม่รถใหญ่ รถใหญ่ 201 CC ขึ้นไป", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
+      { id: 4,  name: "4. มือใหม่รถเล็ก ไม่เกิน 200 CC", fee: 500, sub: "กลุ่ม BIB: ทั่วไป (101+) • แถมเสื้อที่ระลึกฟรี" },
       { id: 5,  name: "5. บังลม+ซุปเปอร์คัพ", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 6,  name: "6. VIP 40 ปีขึ้นไป", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 7,  name: "7. เยาวชน ไม่เกิน 20 ปี", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 8,  name: "8. ชนเผ่า", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
-      { id: 9,  name: "9. เลดี้", fee: 0,   sub: "สมัครฟรี • กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 9,  name: "9. เลดี้ (ฟรีค่าสมัคร)", fee: 0,   sub: "สมัครฟรี • กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 10, name: "10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)", fee: 100, sub: "กลุ่ม BIB: ทั่วไป (101+) • บังคับเลือกตำบล" },
-      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
+      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย (ถ้วย 50 ใบ)", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
     ];
 
+    // กติกาห้ามควบรุ่น:
+    // รุ่นที่ 1 ห้ามควบ 2, 3, 4, 5, 10
+    // รุ่นที่ 2 ห้ามควบ 1, 3, 4, 10
     const FORBIDDEN_PAIRS = {
       1: [2, 3, 4, 5, 10],
       2: [1, 3, 4, 10],
@@ -1105,18 +1238,17 @@
       goToStep(1);
     }
 
-    // สลับเมนู 3 ปุ่มด้านบน
+    // สลับเมนู 3 ปุ่มด้านบน (register | roster | info)
     function switchMainView(viewName) {
-      ["register", "roster", "leaderboard"].forEach(v => {
+      ["register", "roster", "info"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
         const navBtn = document.getElementById(`nav-${v}`);
         navBtn.className = v === viewName
-          ? "py-2 px-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition"
-          : "py-2 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition";
+          ? "py-2 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition"
+          : "py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition";
       });
       document.getElementById("topBackBtn").classList.toggle("hidden", viewName !== "register" || currentStep === 1 || !document.getElementById("registrationResultView").classList.contains("hidden"));
       if (viewName === "roster") loadRosterData();
-      if (viewName === "leaderboard") loadLeaderboard();
     }
 
     function populateRosterFilter() {
@@ -1173,33 +1305,6 @@
           </span>
         </div>
       `).join("");
-    }
-
-    async function loadLeaderboard() {
-      const container = document.getElementById("leaderboardContainer");
-      try {
-        const res = await fetch(`${GAS_WEBAPP_URL}?action=getLeaderboard`);
-        const data = await res.json();
-        const logs = data.logs || [];
-        if (logs.length === 0) {
-          container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการจับเวลา</div>`;
-          return;
-        }
-        container.innerHTML = logs.map((row, idx) => `
-          <div class="card-dark rounded-2xl p-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-zinc-800 text-xs font-extrabold text-zinc-300 flex items-center justify-center">${idx + 1}</span>
-              <div>
-                <p class="text-sm font-bold text-white"><span class="text-lime-400">BIB ${row.bib}</span> • ${row.riderName || "-"}</p>
-                <p class="text-[11px] text-zinc-400">${row.checkpoint}</p>
-              </div>
-            </div>
-            <span class="font-mono text-sm font-extrabold text-emerald-400">${row.readableTime}</span>
-          </div>
-        `).join("");
-      } catch (err) {
-        console.error(err);
-      }
     }
   </script>
 </body>
