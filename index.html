@@ -46,10 +46,17 @@
 </head>
 <body class="min-h-screen flex flex-col pb-12">
 
+  <!-- Full-Screen Loading Overlay (ล็อกหน้าจอป้องกันกดซ้ำระหว่างอัปโหลดและออกเลข BIB) -->
+  <div id="submittingOverlay" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-16 border-4 border-emerald-500/30 border-t-lime-400 rounded-full animate-spin mb-4"></div>
+    <h3 class="text-xl font-extrabold italic text-white">กำลังบันทึกข้อมูลและออกเลข BIB</h3>
+    <p class="text-xs text-lime-400 font-semibold mt-1.5">กรุณารอสักครู่ (ประมาณ 3–5 วินาที)</p>
+    <p class="text-[11px] text-zinc-400 mt-1">ห้ามกดย้อนกลับ ปิดหน้าจอ หรือรีเฟรช</p>
+  </div>
+
   <!-- Top Event Banner + เมนูนำทางด้านบน 3 ปุ่ม -->
   <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 pt-3.5 pb-3">
     <div class="max-w-lg mx-auto space-y-2.5">
-      <!-- แบนเนอร์ชื่องาน -->
       <div class="flex items-center gap-2.5">
         <button onclick="prevStep()" id="topBackBtn" class="hidden w-10 h-10 rounded-full bg-[#141a17] border border-emerald-700/70 flex items-center justify-center text-emerald-400 hover:bg-emerald-950 transition shrink-0 text-lg font-bold">
           ←
@@ -69,7 +76,7 @@
         </div>
       </div>
 
-      <!-- แถบเมนูด้านบน (สมัครแข่ง | ดูรายชื่อและเบอร์ | รายละเอียดงาน) -->
+      <!-- แถบเมนูด้านบน -->
       <nav class="card-dark p-1 rounded-xl grid grid-cols-3 gap-1">
         <button onclick="switchMainView('register')" id="nav-register"
           class="py-2 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition">
@@ -95,7 +102,7 @@
     <!-- ==================== VIEW 1: สมัครแข่งขัน (5 STEPS + RESULT) ==================== -->
     <section id="view-register" class="space-y-5">
 
-      <!-- Countdown Box (ล็อกก่อน 18.00 น.) -->
+      <!-- Countdown Box -->
       <div id="countdownBox" class="hidden card-dark rounded-2xl p-6 text-center space-y-3 border-emerald-600/50">
         <span class="inline-block bg-emerald-950 text-emerald-400 border border-emerald-700/50 text-xs font-bold px-3 py-1 rounded-full">
           เตรียมความพร้อม
@@ -239,7 +246,7 @@
             </select>
           </div>
 
-          <!-- ส่วนจัดการเสื้อที่ระลึก (รุ่น 1-4 ฟรี vs รุ่น 5-11 ซื้อเพิ่ม +100 บาท) -->
+          <!-- ส่วนจัดการเสื้อที่ระลึก (รุ่น 1-4 ฟรี vs รุ่น 5-12 ซื้อเพิ่ม +100 บาท) -->
           <div id="shirtOptionSection" class="hidden card-dark rounded-2xl p-4 border-emerald-600/40 space-y-3">
             <div id="freeShirtNotice" class="hidden space-y-2">
               <div class="flex items-center justify-between">
@@ -254,7 +261,7 @@
                   <input type="checkbox" id="buyShirtCheckbox" onchange="toggleBuyShirt()" class="w-5 h-5 accent-emerald-500 rounded" />
                   <div>
                     <div class="text-sm font-bold text-white">ซื้อเสื้อที่ระลึกเพิ่ม</div>
-                    <div class="text-[11px] text-zinc-400">เฉพาะรุ่น 5–11 หากต้องการรับเสื้อที่ระลึก</div>
+                    <div class="text-[11px] text-zinc-400">เฉพาะรุ่น 5–12 หากต้องการรับเสื้อที่ระลึก</div>
                   </div>
                 </div>
                 <span class="text-sm font-extrabold text-lime-400">+100.- / ตัว</span>
@@ -420,7 +427,6 @@
       <!-- ==================== RESULT VIEW: หน้าสรุป & การ์ดโชว์หลังสมัครสำเร็จ ==================== -->
       <div id="registrationResultView" class="hidden space-y-4">
 
-        <!-- สวิตช์สลับมุมมอง: การ์ดโชว์ vs หน้าสรุป -->
         <div class="card-dark p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
           <button type="button" onclick="switchResultMode('card')" id="btnResultCard"
             class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
@@ -441,7 +447,6 @@
             <div id="passBgLayer" class="hidden"></div>
             <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-transparent to-[#04140e]/95"></div>
 
-            <!-- แถบหัวบัตร -->
             <div class="relative z-10 p-5 flex items-start justify-between gap-2">
               <div class="space-y-1.5">
                 <div>
@@ -456,14 +461,12 @@
                 <p class="text-[11px] leading-normal text-emerald-200/95">13 ธันวาคม 2569 • อ.ปาย จ.แม่ฮ่องสอน</p>
               </div>
 
-              <!-- ป้ายเลข BIB -->
               <div class="bg-gradient-to-br from-lime-300 to-emerald-400 text-emerald-950 rounded-2xl px-4 py-2.5 text-center shadow-lg border border-white/40 shrink-0">
                 <div class="text-[10px] font-black tracking-widest uppercase leading-normal">BIB</div>
                 <div id="passBibNumber" class="text-3xl font-black leading-normal pt-0.5">---</div>
               </div>
             </div>
 
-            <!-- พื้นที่โล่งตรงกลางสำหรับโชว์หน้านักแข่ง + แถบชื่อนักแข่งชิดด้านล่าง -->
             <div class="relative z-10 px-5 pt-48 pb-4 space-y-2.5">
               <div>
                 <span class="inline-block bg-emerald-950/85 border border-lime-400/70 px-3.5 py-1 rounded-full text-[11px] font-extrabold italic text-lime-300 leading-normal shadow">
@@ -477,14 +480,12 @@
               </div>
             </div>
 
-            <!-- รอยปรุหางตั๋ว -->
             <div class="relative z-10 flex items-center justify-between px-2">
               <div class="w-4 h-4 rounded-full bg-[#090b0a] -ml-4 border-r border-emerald-500/40"></div>
               <div class="flex-1 border-t-2 border-dashed border-emerald-500/40 mx-2"></div>
               <div class="w-4 h-4 rounded-full bg-[#090b0a] -mr-4 border-l border-emerald-500/40"></div>
             </div>
 
-            <!-- ส่วนหางตั๋ว: QR Code สแกนวันแข่ง -->
             <div class="relative z-10 p-4 bg-[#03110c]/95 flex items-center gap-3.5">
               <div class="bg-white p-1.5 rounded-xl shrink-0 shadow">
                 <img id="passQrImage" src="" alt="BIB QR" class="w-16 h-16 block" />
@@ -615,7 +616,6 @@
         </div>
 
         <div class="space-y-2.5">
-          <!-- หัวหน้าทีม -->
           <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold text-emerald-400 block">หัวหน้าทีมผู้จัดงาน</span>
@@ -627,7 +627,6 @@
             </a>
           </div>
 
-          <!-- ฝ่ายการเงิน -->
           <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold text-emerald-400 block">ฝ่ายการเงิน</span>
@@ -639,7 +638,6 @@
             </a>
           </div>
 
-          <!-- ฝ่ายระบบลงทะเบียน -->
           <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold text-emerald-400 block">ฝ่ายระบบลงทะเบียน (SnapTime)</span>
@@ -653,11 +651,11 @@
         </div>
       </div>
 
-      <!-- 3. ตารางค่าสมัครและเงินรางวัล -->
+      <!-- 3. ตารางค่าสมัครและเงินรางวัลทั้ง 12 รุ่น -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">CLASSES & PRIZES</span>
-          <h3 class="text-base font-extrabold italic text-white">ตารางค่าสมัครและเงินรางวัลทั้ง 11 รุ่น</h3>
+          <h3 class="text-base font-extrabold italic text-white">ตารางค่าสมัครและเงินรางวัลทั้ง 12 รุ่น</h3>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-zinc-800">
@@ -725,10 +723,15 @@
                 <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
                 <td class="py-2.5 px-2.5 text-[11px] text-lime-400 font-semibold">ถ้วยรางวัล 50 ใบ</td>
               </tr>
+              <tr>
+                <td class="py-2.5 px-2.5 font-semibold">12. อาวุโส ok 50+</td>
+                <td class="py-2.5 px-2 text-center font-bold text-emerald-400">300.-</td>
+                <td class="py-2.5 px-2.5 text-[11px] text-zinc-300">ที่ 1: 1,200 | ที่ 2: 1,000 | ที่ 3: 800 | ที่ 4: 600 | ที่ 5: 500 | ที่ 6–7: ถ้วย</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <p class="text-[11px] text-zinc-400">* หมายเหตุ: รุ่นที่ 5–11 สามารถสั่งซื้อเสื้อที่ระลึกเพิ่มได้ในขั้นตอนสมัคร ตัวละ 100 บาท</p>
+        <p class="text-[11px] text-zinc-400">* หมายเหตุ: รุ่นที่ 5–12 สามารถสั่งซื้อเสื้อที่ระลึกเพิ่มได้ในขั้นตอนสมัคร ตัวละ 100 บาท</p>
       </div>
 
     </section>
@@ -740,8 +743,8 @@
     // ================== ตั้งค่าหลัก ==================
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
     const PROMPTPAY_ID = "0902853098"; // นายสมศักดิ์ จิตร์อ่อน (ธนาคารกรุงไทย)
-    const OPEN_TIME_ISO = "2026-11-28T18:00:00+07:00"; // เปิดรับสมัครวันนี้ 18.00 น.
-    const BYPASS_COUNTDOWN = false; // <-- ตั้งเป็น true เพื่อเปิดฟอร์มเทสตอนนี้ (เทสเสร็จเปลี่ยนเป็น false ก่อน 18.00 น.)
+    const OPEN_TIME_ISO = "2026-11-28T18:00:00+07:00";
+    const BYPASS_COUNTDOWN = true;
     // ================================================
 
     const RACE_CLASSES = [
@@ -755,12 +758,11 @@
       { id: 8,  name: "8. ชนเผ่า", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 9,  name: "9. เลดี้ (ฟรีค่าสมัคร)", fee: 0,   sub: "สมัครฟรี • กลุ่ม BIB: ทั่วไป (101+)" },
       { id: 10, name: "10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)", fee: 100, sub: "กลุ่ม BIB: ทั่วไป (101+) • บังคับเลือกตำบล" },
-      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย (ถ้วย 50 ใบ)", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
+      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย (ถ้วย 50 ใบ)", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" },
+      { id: 12, name: "12. อาวุโส ok 50+", fee: 300, sub: "กลุ่ม BIB: ทั่วไป (101+)" }
     ];
 
-    // กติกาห้ามควบรุ่น:
-    // รุ่นที่ 1 ห้ามควบ 2, 3, 4, 5, 10
-    // รุ่นที่ 2 ห้ามควบ 1, 3, 4, 10
+    // กติกาห้ามควบรุ่น (รุ่น 12 อาวุโส ok 50+ ควบได้อิสระ)
     const FORBIDDEN_PAIRS = {
       1: [2, 3, 4, 5, 10],
       2: [1, 3, 4, 10],
@@ -783,12 +785,18 @@
     let slipBase64 = "";
     let riderPhotoBase64 = "";
     let cachedRoster = [];
+    let isSubmitting = false;
+    let currentSubmissionId = "";
 
     document.addEventListener("DOMContentLoaded", () => {
       initCountdown();
       renderClassCards();
       populateRosterFilter();
     });
+
+    function generateSubmissionId() {
+      return "SUB-" + Date.now() + "-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
 
     function initCountdown() {
       const box = document.getElementById("countdownBox");
@@ -1096,21 +1104,33 @@
       }
 
       document.getElementById("sumTotalFee").textContent = totalFee === 0 ? "ฟรี (0.-)" : `${totalFee.toLocaleString()}.-`;
+      currentSubmissionId = generateSubmissionId();
       goToStep(5);
     }
 
     async function submitRegistration() {
+      // ป้องกันการกดปุ่มซ้ำซ้อน
+      if (isSubmitting) return;
+      isSubmitting = true;
+
       const btn = document.getElementById("submitFinalBtn");
+      const overlay = document.getElementById("submittingOverlay");
       btn.disabled = true;
-      btn.textContent = "⏳ กำลังบันทึกข้อมูลและออกเลข BIB...";
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
 
       try {
         const selectedObjs = RACE_CLASSES.filter(c => selectedClassIds.includes(c.id));
         const shirtInfo = getShirtSummary();
         const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + shirtInfo.extraCost;
 
+        if (!currentSubmissionId) {
+          currentSubmissionId = generateSubmissionId();
+        }
+
         const payload = {
           action: "register",
+          submissionId: currentSubmissionId,
           riderName: document.getElementById("riderName").value.trim(),
           nickname: "",
           phone: document.getElementById("phone").value.trim(),
@@ -1134,15 +1154,18 @@
         const result = await res.json();
 
         if (result.status === "success") {
+          currentSubmissionId = "";
           showRegistrationResult(result.bib, payload, selectedObjs);
         } else {
           alert("เกิดข้อผิดพลาด: " + (result.message || "ไม่สามารถบันทึกได้"));
         }
       } catch (err) {
-        alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่อีกครั้ง (" + err.message + ")");
+        alert("สัญญาณอินเทอร์เน็ตขัดข้อง กรุณากดยืนยันอีกครั้ง (ระบบจะไม่เบิ้ลเลข BIB ให้ครับ): " + err.message);
       } finally {
+        isSubmitting = false;
         btn.disabled = false;
-        btn.textContent = "ยืนยันการสมัคร & รับเลข BIB ✓";
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
       }
     }
 
@@ -1219,6 +1242,7 @@
       selectedClassIds = [];
       slipBase64 = "";
       riderPhotoBase64 = "";
+      currentSubmissionId = "";
 
       document.getElementById("slipDropzone").className = "flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-zinc-700 bg-[#121614] cursor-pointer transition";
       document.getElementById("slipIcon").textContent = "🧾";
@@ -1238,7 +1262,6 @@
       goToStep(1);
     }
 
-    // สลับเมนู 3 ปุ่มด้านบน (register | roster | info)
     function switchMainView(viewName) {
       ["register", "roster", "info"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
