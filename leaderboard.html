@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Leaderboard & เช็กผลเวลา | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090b0a;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-dark {
+      background-color: #121614;
+      border: 1px solid #1f2923;
+    }
+    .input-dark {
+      background-color: #161b18;
+      border: 1px solid #26332c;
+      color: #ffffff;
+    }
+    .input-dark:focus {
+      border-color: #22c55e;
+      outline: none;
+    }
+    /* สไตล์สลิปกระดาษความร้อนตามแบบตัวอย่าง */
+    .thermal-slip {
+      background-color: #f8fafc;
+      color: #0f172a;
+      background-image: radial-gradient(#e2e8f0 0.6px, transparent 0.6px);
+      background-size: 12px 12px;
+    }
+    .slip-dashed {
+      border-top: 2px dashed #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-14">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-3 pt-3.5 pb-3">
+    <div class="max-w-lg mx-auto space-y-2.5">
+      <div class="bg-gradient-to-r from-emerald-950/90 to-[#111915] border border-emerald-600/50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 shadow-md">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-black bg-lime-400 text-emerald-950 px-2 py-0.5 rounded tracking-wider">LIVE RESULTS</span>
+            <span class="text-[10px] font-bold text-emerald-400">6 CHECKPOINTS</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-extrabold italic text-white leading-tight mt-0.5">
+            มิตติ้งโป่งสาเอ็นดูโร่ V2
+          </h1>
+          <p class="text-[11px] text-zinc-400">13 ธันวาคม 2569 • ณ อบต.โป่งสา อ.ปาย</p>
+        </div>
+        <button onclick="loadAllTimingData()" id="btnRefreshTop"
+          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-zinc-950 font-extrabold text-xs shrink-0 shadow transition">
+          🔄 อัปเดตผล
+        </button>
+      </div>
+
+      <!-- เมนูหลัก 3 แท็บ -->
+      <nav class="card-dark p-1 rounded-xl grid grid-cols-3 gap-1">
+        <button onclick="switchLbTab('class')" id="tabBtn-class"
+          class="py-2.5 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition">
+          <span>🏆</span>
+          <span>แยกรุ่น (1–13)</span>
+        </button>
+        <button onclick="switchLbTab('overall')" id="tabBtn-overall"
+          class="py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          <span>🌐</span>
+          <span>รวม Overall</span>
+        </button>
+        <button onclick="switchLbTab('slip')" id="tabBtn-slip"
+          class="py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          <span>🧾</span>
+          <span>เช็กสลิปเวลา</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-lg w-full mx-auto px-4 pt-4 flex-1">
+
+    <!-- ==================== TAB 1: แรงกิ้งแยกรุ่น (1-13) ==================== -->
+    <section id="panel-class" class="space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-emerald-400">เลือกรุ่นการแข่งขัน</label>
+          <span id="classCountBadge" class="text-[11px] font-bold text-zinc-400">สมัครทั้งหมด 0 คัน</span>
+        </div>
+
+        <select id="classSelect" onchange="renderClassStandings()"
+          class="input-dark w-full rounded-xl px-3.5 py-3 text-sm font-extrabold text-lime-400">
+        </select>
+
+        <p class="text-[11px] text-zinc-400">
+          * แตะที่ชื่อนักแข่งเพื่อดู <strong>สลิปเวลาทั้ง 6 จุด</strong> และเปรียบเทียบอันดับทุกรุ่นที่ลงควบ
+        </p>
+      </div>
+
+      <div id="classStandingsContainer" class="space-y-2.5">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังโหลดตารางอันดับ...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: รวม OVERALL ทุกรุ่น ==================== -->
+    <section id="panel-overall" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 flex items-center justify-between border-emerald-600/40">
+        <div>
+          <span class="text-[10px] font-black uppercase text-lime-400">OVERALL STANDINGS</span>
+          <h2 class="text-base font-extrabold italic text-white">ตารางเวลารวมทุกรุ่นในสนาม</h2>
+          <p class="text-[11px] text-zinc-400">เรียงตามเวลาวิ่งสุทธิ (ผ่านครบ 6 จุดตรวจ)</p>
+        </div>
+        <div class="text-right bg-emerald-950/80 border border-emerald-600/40 px-3 py-1.5 rounded-xl">
+          <span class="block text-[9px] text-emerald-400 font-bold">นักแข่งรวม</span>
+          <span id="overallTotalBadge" class="text-lg font-black text-lime-400">0</span>
+        </div>
+      </div>
+
+      <div id="overallStandingsContainer" class="space-y-2.5">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังโหลดตาราง Overall...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: เช็กผลรายบุคคล & สลิปเปรียบเทียบทุกรุ่น ==================== -->
+    <section id="panel-slip" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-2.5 border-emerald-600/40">
+        <label class="block text-xs font-bold text-emerald-400">ค้นหาเลข BIB หรือชื่อนักแข่งเพื่อออกสลิปผลเวลา</label>
+        <div class="flex gap-2">
+          <input type="text" id="slipSearchInput" oninput="handleSlipSearchInput()"
+            placeholder="พิมพ์เลข BIB เช่น 1 หรือ 101..."
+            class="input-dark flex-1 rounded-xl px-4 py-3 text-lg font-extrabold tracking-wider" />
+          <button onclick="document.getElementById('slipSearchInput').value=''; handleSlipSearchInput();"
+            class="px-4 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">ล้าง</button>
+        </div>
+
+        <!-- รายชื่อตัวเลือกด่วนเมื่อพิมพ์ค้นหา -->
+        <div id="slipQuickSuggestions" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- พื้นที่แสดงสลิปเวลา (สไตล์ใบเสร็จตามรูปตัวอย่าง) -->
+      <div id="slipWrapper" class="hidden flex flex-col items-center space-y-3">
+        <div id="thermalSlipCapture" class="thermal-slip w-full max-w-[360px] rounded-2xl p-5 shadow-2xl border border-slate-300">
+          <!-- หัวสลิป -->
+          <div class="text-center space-y-0.5">
+            <div class="text-lg font-black tracking-widest text-slate-900">SNAPTIME</div>
+            <div class="text-[11px] font-bold text-slate-600">Unofficial Time</div>
+            <div class="text-sm font-extrabold text-slate-900 pt-1">มิตติ้งโป่งสาเอ็นดูโร่ V2</div>
+            <div class="text-xs font-semibold text-slate-700">13 ธ.ค. 69 • อ.ปาย จ.แม่ฮ่องสอน</div>
+          </div>
+
+          <!-- กรอบเลข BIB ใหญ่ตรงกลาง -->
+          <div class="my-3 border-2 border-slate-900 rounded-lg py-2 px-4 text-center bg-white/80">
+            <span class="block text-[10px] font-extrabold tracking-widest text-slate-500">BIB NUMBER</span>
+            <span id="slipBibBig" class="text-4xl font-black text-slate-900 leading-none">-</span>
+          </div>
+
+          <!-- ชื่อนักแข่ง & เวลาสุทธิ -->
+          <div class="text-center space-y-1 pb-3">
+            <div id="slipRiderName" class="text-lg font-extrabold text-slate-900 leading-snug">-</div>
+            <div id="slipBikeTeam" class="text-[11px] font-semibold text-slate-600">-</div>
+            <div class="pt-1.5">
+              <div class="text-xs font-bold text-slate-700">Result (เวลาที่ใช้):</div>
+              <div id="slipNetResult" class="font-mono-num text-3xl font-black text-slate-900 tracking-tight pt-0.5">
+                00:00:00.0
+              </div>
+              <div id="slipStatusNote" class="hidden text-[11px] font-extrabold text-red-600 mt-1"></div>
+            </div>
+          </div>
+
+          <div class="slip-dashed my-2.5"></div>
+
+          <!-- สรุปเวลาผ่านแต่ละจุด (6 จุดตรวจ) -->
+          <div class="space-y-1.5 py-1">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+              <span>⏱️ สรุปเวลาแต่ละจุด • เวลาตามนาฬิกา</span>
+            </div>
+            <div id="slipCheckpointsList" class="space-y-1 text-xs pt-1">
+              <!-- Render 6 checkpoints -->
+            </div>
+          </div>
+
+          <div class="slip-dashed my-2.5"></div>
+
+          <!-- ตารางเปรียบเทียบอันดับในแต่ละรุ่นที่ลงสมัคร + Overall -->
+          <div class="space-y-2 py-1">
+            <div class="flex justify-between items-center text-xs font-extrabold text-slate-900 border-b border-slate-300 pb-1">
+              <span>อันดับรุ่น / กลุ่มรุ่น</span>
+              <span>อันดับ / ทั้งหมด</span>
+            </div>
+            <div id="slipRankingsList" class="space-y-2 text-xs">
+              <!-- Render Overall + Each registered class -->
+            </div>
+          </div>
+
+          <div class="slip-dashed mt-3 mb-2"></div>
+
+          <!-- ท้ายสลิป -->
+          <div class="text-center space-y-0.5 pt-1">
+            <div class="text-[11px] font-black tracking-wider text-slate-800">* UNOFFICIAL RESULT *</div>
+            <div class="text-[10px] text-slate-500">ตรวจสอบผ่าน 6 จุดตรวจ (START, PC1–PC4, FINISH)</div>
+          </div>
+        </div>
+
+        <!-- ปุ่มบันทึกรูปสลิปลงมือถือ -->
+        <button type="button" onclick="downloadSlipImage()"
+          class="w-full max-w-[360px] py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-zinc-950 font-extrabold text-base shadow-lg transition flex items-center justify-center gap-2">
+          <span>📸 บันทึกรูปสลิปผลการแข่งขัน</span>
+        </button>
+      </div>
+
+      <div id="slipEmptyHint" class="card-dark rounded-2xl p-8 text-center space-y-2">
+        <div class="text-3xl">🧾</div>
+        <p class="text-sm font-bold text-white">พิมพ์เลข BIB เพื่อดูสลิปผลเวลาของคุณ</p>
+        <p class="text-xs text-zinc-400">แสดงเวลาผ่านทุกจุดตรวจ พร้อมอันดับเทียบครบทุกรุ่นที่ลงสมัคร</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ================== ตั้งค่าหลัก ==================
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
+    // ================================================
+
+    const RACE_CLASSES = [
+      { id: 1,  name: "1. OPEN รถใหญ่ 201 CC ขึ้นไป" },
+      { id: 2,  name: "2. OPEN รถเล็ก ไม่เกิน 200 CC" },
+      { id: 3,  name: "3. มือใหม่รถใหญ่ รถใหญ่ 201 CC ขึ้นไป" },
+      { id: 4,  name: "4. มือใหม่รถเล็ก ไม่เกิน 200 CC" },
+      { id: 5,  name: "5. บังลม+ซุปเปอร์คัพ" },
+      { id: 6,  name: "6. VIP 40 ปีขึ้นไป" },
+      { id: 7,  name: "7. เยาวชน ไม่เกิน 20 ปี" },
+      { id: 8,  name: "8. ชนเผ่า" },
+      { id: 9,  name: "9. เลดี้ (ฟรีค่าสมัคร)" },
+      { id: 10, name: "10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)" },
+      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย" },
+      { id: 12, name: "12. อาวุโส ok 50+" },
+      { id: 13, name: "13. OPEN รวมรถ" }
+    ];
+
+    let allRoster = [];      // รายชื่อผู้สมัครทั้งหมด (ใช้นับตัวหารจำนวนคนทั้งหมดในรุ่น)
+    let standingsList = [];  // ข้อมูลเวลาและสถานะจุดตรวจจาก Timing_Logs
+    let currentSlipBib = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      populateClassDropdown();
+      loadAllTimingData();
+    });
+
+    function populateClassDropdown() {
+      const sel = document.getElementById("classSelect");
+      sel.innerHTML = RACE_CLASSES.map(c => `<option value="${c.id}">รุ่นที่ ${c.name}</option>`).join("");
+    }
+
+    function switchLbTab(tabName) {
+      ["class", "overall", "slip"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tabName
+          ? "py-2.5 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition"
+          : "py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition";
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadAllTimingData() {
+      const btn = document.getElementById("btnRefreshTop");
+      btn.disabled = true;
+      btn.textContent = "⏳ โหลด...";
+
+      try {
+        const [rosterRes, lbRes] = await Promise.all([
+          fetch(`${GAS_WEBAPP_URL}?action=getRoster`),
+          fetch(`${GAS_WEBAPP_URL}?action=getLeaderboard`)
+        ]);
+        const rosterData = await rosterRes.json();
+        const lbData = await lbRes.json();
+
+        allRoster = rosterData.riders || [];
+        standingsList = lbData.standings || [];
+
+        document.getElementById("overallTotalBadge").textContent = allRoster.length;
+        renderClassStandings();
+        renderOverallStandings();
+        renderQuickSuggestions();
+
+        if (currentSlipBib) {
+          openRiderSlip(currentSlipBib, false);
+        }
+      } catch (err) {
+        alert("โหลดข้อมูลไม่สำเร็จ กรุณากดอัปเดตผลอีกครั้ง: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 อัปเดตผล";
+      }
+    }
+
+    // ==================== 1. ตารางแรงกิ้งแยกรุ่น (1-13) ====================
+    function renderClassStandings() {
+      const classId = Number(document.getElementById("classSelect").value);
+      const container = document.getElementById("classStandingsContainer");
+
+      // นับจำนวนผู้สมัครทั้งหมดในรุ่นนี้ (ตัวหารตามที่กำหนด)
+      const totalRegisteredInClass = allRoster.filter(r =>
+        String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(classId)
+      ).length;
+      document.getElementById("classCountBadge").textContent = `สมัครทั้งหมด ${totalRegisteredInClass} คัน`;
+
+      const classRiders = standingsList.filter(r => Array.isArray(r.classIds) && r.classIds.includes(classId));
+
+      if (classRiders.length === 0) {
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการปล่อยตัวในรุ่นนี้</div>`;
+        return;
+      }
+
+      let rankCounter = 0;
+      container.innerHTML = classRiders.map(r => {
+        if (r.isComplete) rankCounter++;
+        return buildStandingCardHtml(r, r.isComplete ? rankCounter : null, totalRegisteredInClass);
+      }).join("");
+    }
+
+    // ==================== 2. ตารางรวม OVERALL ทุกรุ่น ====================
+    function renderOverallStandings() {
+      const container = document.getElementById("overallStandingsContainer");
+      const totalAll = allRoster.length;
+
+      if (standingsList.length === 0) {
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการปล่อยตัวในสนาม</div>`;
+        return;
+      }
+
+      let rankCounter = 0;
+      container.innerHTML = standingsList.map(r => {
+        if (r.isComplete) rankCounter++;
+        return buildStandingCardHtml(r, r.isComplete ? rankCounter : null, totalAll, true);
+      }).join("");
+    }
+
+    function buildStandingCardHtml(r, rankNum, totalInGroup, showClassNames = false) {
+      const rankBadge = rankNum !== null
+        ? (rankNum === 1
+            ? `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-300 to-yellow-500 text-zinc-950 font-black text-lg flex items-center justify-center shrink-0 shadow">1</div>`
+            : rankNum === 2
+            ? `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-zinc-200 to-zinc-400 text-zinc-950 font-black text-lg flex items-center justify-center shrink-0 shadow">2</div>`
+            : rankNum === 3
+            ? `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-600 to-orange-700 text-white font-black text-lg flex items-center justify-center shrink-0 shadow">3</div>`
+            : `<div class="w-11 h-11 rounded-xl bg-emerald-950 border border-emerald-600/50 text-lime-400 font-black text-base flex items-center justify-center shrink-0">${rankNum}</div>`)
+        : `<div class="w-11 h-11 rounded-xl bg-red-950/60 border border-red-700/60 text-red-400 font-extrabold text-[10px] flex items-center justify-center shrink-0">DNF</div>`;
+
+      const rankSubText = rankNum !== null ? `#${rankNum} / ${totalInGroup}` : `ไม่ครบจุด`;
+
+      return `
+        <div onclick="openRiderSlip(${r.bib}, true)"
+          class="card-dark rounded-2xl p-3.5 flex items-center justify-between gap-2.5 cursor-pointer hover:border-emerald-500/60 active:scale-[0.99] transition ${
+            r.isComplete ? "border-zinc-800" : "border-red-900/50 opacity-80"
+          }">
+          <div class="flex items-center gap-3 min-w-0">
+            ${rankBadge}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-black bg-zinc-800 text-emerald-400 px-1.5 py-0.5 rounded">BIB ${r.bib}</span>
+                <span class="text-sm font-bold text-white truncate">${r.riderName}</span>
+              </div>
+              <p class="text-[11px] text-zinc-400 truncate mt-0.5">
+                ${[r.teamName, r.bikeModel].filter(Boolean).join(" • ") || "อิสระ"}
+              </p>
+              ${showClassNames ? `<p class="text-[10px] text-emerald-400/90 truncate mt-0.5">${r.classNames}</p>` : ""}
+              ${!r.isComplete ? `<p class="text-[10px] text-red-400 font-semibold mt-0.5">⚠️ ขาดจุด: ${r.missingCps.join(", ")}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="font-mono-num text-base font-black ${r.isComplete ? "text-lime-400" : "text-zinc-500"}">
+              ${r.netFormatted}
+            </div>
+            <div class="text-[10px] font-bold text-zinc-400">${rankSubText} • ดูสลิป ›</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 3. สลิปเช็กผลรายบุคคล (เหมือนรูปตัวอย่าง) ====================
+    function renderQuickSuggestions() {
+      const q = document.getElementById("slipSearchInput").value.trim().toLowerCase();
+      const box = document.getElementById("slipQuickSuggestions");
+
+      if (!q) {
+        // แสดงปุ่มลัด 8 คันแรกที่วิ่งเข้าเส้นชัยแล้ว
+        const topRiders = standingsList.slice(0, 8);
+        box.innerHTML = topRiders.map(r => `
+          <button type="button" onclick="openRiderSlip(${r.bib}, false)"
+            class="px-2.5 py-1 rounded-lg bg-[#161b18] border border-zinc-800 hover:border-emerald-500 text-[11px] font-bold text-zinc-300">
+            BIB ${r.bib} • ${r.riderName.split(" ")[0]}
+          </button>
+        `).join("");
+        return;
+      }
+
+      const matched = allRoster.filter(r =>
+        String(r.bib) === q ||
+        String(r.bib).includes(q) ||
+        String(r.riderName).toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      box.innerHTML = matched.map(r => `
+        <button type="button" onclick="openRiderSlip(${r.bib}, false)"
+          class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-600/50 text-[11px] font-bold text-lime-300">
+          BIB ${r.bib} • ${r.riderName}
+        </button>
+      `).join("");
+    }
+
+    function handleSlipSearchInput() {
+      const q = document.getElementById("slipSearchInput").value.trim();
+      renderQuickSuggestions();
+
+      // ถ้าพิมพ์เลข BIB ตรงเป๊ะ ให้เปิดสลิปทันที
+      const exactBib = Number(q);
+      if (exactBib > 0 && allRoster.some(r => Number(r.bib) === exactBib)) {
+        openRiderSlip(exactBib, false);
+      }
+    }
+
+    function formatFullClockNet(ms) {
+      if (!ms || ms <= 0) return "-";
+      const totalSec = Math.floor(ms / 1000);
+      const tenths = Math.floor((ms % 1000) / 100);
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}.${tenths}`;
+    }
+
+    function openRiderSlip(bib, shouldSwitchTab = true) {
+      const targetBib = Number(bib);
+      currentSlipBib = targetBib;
+
+      if (shouldSwitchTab) {
+        switchLbTab("slip");
+        document.getElementById("slipSearchInput").value = targetBib;
+        renderQuickSuggestions();
+      }
+
+      const rosterInfo = allRoster.find(r => Number(r.bib) === targetBib);
+      const standingInfo = standingsList.find(r => Number(r.bib) === targetBib);
+
+      if (!rosterInfo && !standingInfo) {
+        alert(`ไม่พบข้อมูลเลข BIB ${targetBib} ในระบบ`);
+        return;
+      }
+
+      document.getElementById("slipEmptyHint").classList.add("hidden");
+      document.getElementById("slipWrapper").classList.remove("hidden");
+
+      const riderName = (rosterInfo && rosterInfo.riderName) || standingInfo.riderName;
+      const bikeTeam = [
+        (rosterInfo && rosterInfo.teamName) || standingInfo?.teamName,
+        (rosterInfo && rosterInfo.bikeModel) || standingInfo?.bikeModel
+      ].filter(Boolean).join(" • ") || "อิสระ";
+
+      const classIds = rosterInfo
+        ? String(rosterInfo.classIds || "").split(",").map(s => Number(s.trim())).filter(n => n > 0)
+        : (standingInfo ? standingInfo.classIds : []);
+
+      document.getElementById("slipBibBig").textContent = targetBib;
+      document.getElementById("slipRiderName").textContent = riderName;
+      document.getElementById("slipBikeTeam").textContent = bikeTeam;
+
+      const isComplete = standingInfo ? standingInfo.isComplete : false;
+      const netMs = standingInfo ? standingInfo.netMs : null;
+
+      const netEl = document.getElementById("slipNetResult");
+      const noteEl = document.getElementById("slipStatusNote");
+
+      if (isComplete && netMs) {
+        netEl.textContent = formatFullClockNet(netMs);
+        netEl.className = "font-mono-num text-3xl font-black text-slate-900 tracking-tight pt-0.5";
+        noteEl.classList.add("hidden");
+      } else if (!standingInfo) {
+        netEl.textContent = "ยังไม่ปล่อยตัว";
+        netEl.className = "text-xl font-black text-slate-500 pt-1";
+        noteEl.classList.add("hidden");
+      } else {
+        netEl.textContent = standingInfo.netFormatted !== "-" ? standingInfo.netFormatted : "DNF";
+        netEl.className = "font-mono-num text-2xl font-black text-red-600 pt-0.5";
+        noteEl.textContent = `⚠️ ไม่ครบจุดตรวจ (ขาด: ${standingInfo.missingCps.join(", ")})`;
+        noteEl.classList.remove("hidden");
+      }
+
+      // แสดงเวลาผ่านทั้ง 6 จุดตรวจ
+      const cps = (standingInfo && standingInfo.checkpoints) || {};
+      const cpMeta = [
+        { key: "START",  label: "START (ปล่อยตัว)" },
+        { key: "PC1",    label: "PC 1 (จุดตรวจที่ 1)" },
+        { key: "PC2",    label: "PC 2 (จุดตรวจที่ 2)" },
+        { key: "PC3",    label: "PC 3 (จุดตรวจที่ 3)" },
+        { key: "PC4",    label: "PC 4 (จุดตรวจที่ 4)" },
+        { key: "FINISH", label: "FINISH (เส้นชัย)" }
+      ];
+
+      document.getElementById("slipCheckpointsList").innerHTML = cpMeta.map(cp => {
+        const log = cps[cp.key];
+        return `
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-slate-700">${cp.label}</span>
+            <span class="font-mono-num font-extrabold ${log ? "text-slate-900" : "text-red-600"}">
+              ${log ? log.str : "ไม่พบข้อมูล"}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      // คำนวณอันดับเทียบในกลุ่ม All รวม (Overall) และแต่ละรุ่นที่ลงสมัคร
+      // ตัวหาร = จำนวนผู้สมัครทั้งหมดในกลุ่ม/รุ่นนั้น
+      const completeOverall = standingsList.filter(s => s.isComplete);
+      const overallRankIdx = completeOverall.findIndex(s => Number(s.bib) === targetBib);
+      const overallRankStr = overallRankIdx !== -1
+        ? `# ${overallRankIdx + 1} / ${allRoster.length}`
+        : `DNF / ${allRoster.length}`;
+
+      let rankingsHtml = `
+        <div class="flex justify-between items-start gap-2">
+          <span class="font-bold text-slate-800">กลุ่มรุ่น: All รวม (Overall)</span>
+          <span class="font-mono-num font-black text-sm text-slate-900 shrink-0">${overallRankStr}</span>
+        </div>
+      `;
+
+      classIds.forEach(cId => {
+        const clsObj = RACE_CLASSES.find(c => c.id === cId);
+        const clsName = clsObj ? `รุ่น ${clsObj.name}` : `รุ่นที่ ${cId}`;
+
+        // ตัวหาร = ผู้สมัครทั้งหมดในรุ่น cId
+        const totalInClass = allRoster.filter(r =>
+          String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(cId)
+        ).length;
+
+        // อันดับในรุ่น cId (นับเฉพาะคนที่ผ่านครบ 6 จุด)
+        const completeInClass = standingsList.filter(s => s.isComplete && s.classIds.includes(cId));
+        const rankIdx = completeInClass.findIndex(s => Number(s.bib) === targetBib);
+        const rankStr = rankIdx !== -1
+          ? `# ${rankIdx + 1} / ${totalInClass}`
+          : `DNF / ${totalInClass}`;
+
+        rankingsHtml += `
+          <div class="flex justify-between items-start gap-2">
+            <span class="font-bold text-slate-800 leading-snug">${clsName}</span>
+            <span class="font-mono-num font-black text-sm text-slate-900 shrink-0">${rankStr}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById("slipRankingsList").innerHTML = rankingsHtml;
+    }
+
+    function downloadSlipImage() {
+      const slipEl = document.getElementById("thermalSlipCapture");
+      html2canvas(slipEl, {
+        scale: 2.5,
+        backgroundColor: "#f8fafc",
+        useCORS: true
+      }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = `Result-BIB-${currentSlipBib}-PongSaEnduroV2.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
