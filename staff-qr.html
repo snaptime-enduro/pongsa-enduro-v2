@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ป้าย QR Code สต๊าฟทุกจุด | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="py-6 px-3">
+
+  <!-- แถบปุ่มสั่งพิมพ์ (ซ่อนอัตโนมัติตอนสั่ง Print) -->
+  <div class="no-print max-w-[210mm] mx-auto mb-4 bg-zinc-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <div>
+      <h2 class="text-sm font-extrabold text-lime-400">ป้ายรวม QR Code สำหรับทีมงานสต๊าฟ (ขนาด A4)</h2>
+      <p class="text-xs text-zinc-400">กดปุ่มด้านขวาเพื่อพิมพ์ลงกระดาษ A4 แปะบอร์ดกองอำนวยการวันอาทิตย์ที่ 13 ธ.ค. 69</p>
+    </div>
+    <button onclick="window.print()"
+      class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black text-sm shadow transition cursor-pointer">
+      🖨️ สั่งพิมพ์ป้าย A4
+    </button>
+  </div>
+
+  <!-- แผ่นป้ายขนาด A4 -->
+  <div class="print-sheet max-w-[210mm] mx-auto bg-white border border-gray-300 rounded-2xl p-5 shadow-md">
+
+    <!-- หัวป้าย -->
+    <div class="border-b-2 border-emerald-700 pb-3 mb-4 flex items-center justify-between gap-3">
+      <div>
+        <span class="inline-block bg-emerald-800 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded tracking-wider">
+          SNAPTIME STAFF ACCESS • 13 ธันวาคม 2569
+        </span>
+        <h1 class="text-xl font-black text-gray-900 mt-1">
+          จุดสแกนเข้าใช้งานระบบเจ้าหน้าที่ • มิตติ้งโป่งสาเอ็นดูโร่ V2
+        </h1>
+      </div>
+      <div class="bg-amber-100 border-2 border-amber-500 rounded-xl px-4 py-1.5 text-center shrink-0">
+        <span class="block text-[10px] font-bold text-amber-800">รหัส PIN ทุกจุด</span>
+        <span class="text-2xl font-black tracking-widest text-gray-900">1312</span>
+      </div>
+    </div>
+
+    <!-- ตาราง QR Code ทั้ง 7 จุด (3 คอลัมน์ พอดี 1 หน้า A4) -->
+    <div id="qrGridContainer" class="grid grid-cols-3 gap-3"></div>
+
+    <!-- หมายเหตุข้อควรระวังด้านล่างป้าย -->
+    <div class="mt-4 bg-gray-100 border border-gray-300 rounded-xl p-3 text-[11px] text-gray-800 flex flex-wrap items-center justify-between gap-2">
+      <div class="space-y-0.5">
+        <p class="font-bold text-red-700">⚠️ ข้อปฏิบัติสำคัญสำหรับทีมงาน PC1–PC4 และปล่อยตัว/เส้นชัย:</p>
+        <p>1. สแกนเปิดลิงก์ด้วย <strong>Chrome หรือ Safari เท่านั้น</strong> (ห้ามเปิดค้างในแชท LINE) • 2. กดปุ่ม <strong>"📥 โหลดรายชื่อ"</strong> ก่อนขี่รถเข้าป่า • 3. กลับออกมาเจอเน็ตให้กด <strong>"ส่งข้อมูล"</strong> จนค้างส่งเป็น 0</p>
+      </div>
+      <div class="text-right shrink-0 font-bold text-emerald-900">
+        ติดต่อระบบ: ชิน 093-6946400
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const BASE_URL = "https://snaptime-enduro.github.io/pongsa-enduro-v2";
+
+    const STAFF_POINTS = [
+      {
+        badge: "โต๊ะลงทะเบียน",
+        title: "ADMIN หน้างาน",
+        sub: "สมัคร Walk-in / เพิ่มรุ่น / ย้ายรุ่น",
+        url: `${BASE_URL}/admin.html`,
+        accent: "border-amber-500 bg-amber-50/40",
+        badgeColor: "bg-amber-500 text-zinc-950"
+      },
+      {
+        badge: "ฝ่ายเสื้อที่ระลึก",
+        title: "จุดแจก & ขายเสื้อ",
+        sub: "จ่ายเสื้อตาม BIB / ขายทั่วไป 250.-",
+        url: `${BASE_URL}/shirt.html`,
+        accent: "border-sky-600 bg-sky-50/40",
+        badgeColor: "bg-sky-600 text-white"
+      },
+      {
+        badge: "จุดปล่อยตัว & เส้นชัย",
+        title: "START / FINISH",
+        sub: "สลับโหมดปล่อยตัวและเข้าเส้นชัย",
+        url: `${BASE_URL}/start-finish.html`,
+        accent: "border-emerald-700 bg-emerald-50/50",
+        badgeColor: "bg-emerald-700 text-white"
+      },
+      {
+        badge: "CHECKPOINT 1",
+        title: "จุดตรวจ PC 1",
+        sub: "ล็อกเฉพาะจุด PC 1 เท่านั้น",
+        url: `${BASE_URL}/pc1.html`,
+        accent: "border-gray-800 bg-white",
+        badgeColor: "bg-gray-900 text-lime-300"
+      },
+      {
+        badge: "CHECKPOINT 2",
+        title: "จุดตรวจ PC 2",
+        sub: "ล็อกเฉพาะจุด PC 2 เท่านั้น",
+        url: `${BASE_URL}/pc2.html`,
+        accent: "border-gray-800 bg-white",
+        badgeColor: "bg-gray-900 text-lime-300"
+      },
+      {
+        badge: "CHECKPOINT 3",
+        title: "จุดตรวจ PC 3",
+        sub: "ล็อกเฉพาะจุด PC 3 เท่านั้น",
+        url: `${BASE_URL}/pc3.html`,
+        accent: "border-gray-800 bg-white",
+        badgeColor: "bg-gray-900 text-lime-300"
+      },
+      {
+        badge: "CHECKPOINT 4",
+        title: "จุดตรวจ PC 4",
+        sub: "ล็อกเฉพาะจุด PC 4 เท่านั้น",
+        url: `${BASE_URL}/pc4.html`,
+        accent: "border-gray-800 bg-white",
+        badgeColor: "bg-gray-900 text-lime-300"
+      },
+      {
+        badge: "สำหรับนักแข่ง / ผู้ชม",
+        title: "หน้าหลัก & แรงกิ้งสด",
+        sub: "ดูรายชื่อ / เช็กผลเวลา 6 จุดตรวจ",
+        url: `${BASE_URL}/index.html`,
+        accent: "border-emerald-500 bg-emerald-50/20",
+        badgeColor: "bg-emerald-600 text-white"
+      }
+    ];
+
+    const container = document.getElementById("qrGridContainer");
+
+    STAFF_POINTS.forEach((pt, idx) => {
+      const card = document.createElement("div");
+      card.className = `border-2 ${pt.accent} rounded-2xl p-3 flex flex-col items-center text-center justify-between`;
+
+      const qr = new QRious({
+        value: pt.url,
+        size: 220,
+        level: "M",
+        foreground: "#000000",
+        background: "#ffffff"
+      });
+
+      card.innerHTML = `
+        <div class="w-full">
+          <span class="inline-block ${pt.badgeColor} text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+            ${pt.badge}
+          </span>
+          <h3 class="text-base font-black text-gray-900 mt-1 leading-tight">${pt.title}</h3>
+          <p class="text-[10px] text-gray-600 mt-0.5">${pt.sub}</p>
+        </div>
+        <div class="my-2 p-1.5 bg-white border border-gray-200 rounded-xl">
+          <img src="${qr.toDataURL()}" alt="${pt.title}" class="w-32 h-32 block" />
+        </div>
+        <div class="w-full text-[9px] font-mono text-gray-500 truncate">
+          ${pt.url.replace("https://", "")}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
