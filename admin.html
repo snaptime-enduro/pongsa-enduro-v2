@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ADMIN หน้างาน | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #090b0a; color: #f3f4f6; }
+    .card-dark { background-color: #121614; border: 1px solid #1f2923; }
+    .input-dark { background-color: #161b18; border: 1px solid #26332c; color: #ffffff; }
+    .input-dark:focus { border-color: #22c55e; outline: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- PIN Gate (หน้าล็อกรหัสแอดมิน) -->
+  <div id="pinGate" class="fixed inset-0 z-50 bg-[#090b0a] flex items-center justify-center p-4">
+    <div class="card-dark rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border-emerald-600/50">
+      <span class="inline-block bg-lime-400 text-emerald-950 text-xs font-black px-3 py-1 rounded-lg">SNAPTIME ADMIN</span>
+      <h1 class="text-xl font-extrabold italic text-white">ระบบจัดการหน้างาน</h1>
+      <p class="text-xs text-zinc-400">มิตติ้งโป่งสาเอ็นดูโร่ V2 • 13 ธ.ค. 69</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="ใส่รหัส PIN เจ้าหน้าที่"
+        onkeydown="if(event.key==='Enter') checkPin()"
+        class="input-dark w-full rounded-2xl px-4 py-3.5 text-center text-2xl font-extrabold tracking-widest" />
+      <button onclick="checkPin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base">
+        เข้าสู่ระบบแอดมิน →
+      </button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 py-3">
+    <div class="max-w-2xl mx-auto space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black bg-amber-400 text-zinc-950 px-2 py-0.5 rounded">ADMIN DESK</span>
+          <h1 class="text-base sm:text-lg font-extrabold italic text-white mt-0.5">จัดการสมัครหน้างาน & เพิ่ม/ย้ายรุ่น</h1>
+        </div>
+        <button onclick="loadAllRiders()" class="px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-600/50 text-lime-400 text-xs font-bold">
+          🔄 รีเฟรชข้อมูล
+        </button>
+      </div>
+
+      <nav class="card-dark p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button onclick="switchAdminTab('edit')" id="tabBtn-edit"
+          class="py-2.5 px-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs">
+          ✏️ เพิ่มรุ่น / ย้ายรุ่นนักแข่งเดิม
+        </button>
+        <button onclick="switchAdminTab('walkin')" id="tabBtn-walkin"
+          class="py-2.5 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs">
+          ➕ รับสมัครใหม่หน้างาน (Walk-in)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl w-full mx-auto px-4 pt-4 flex-1">
+
+    <!-- ==================== TAB 1: ค้นหา & เพิ่มรุ่น/ย้ายรุ่นนักแข่งเดิม ==================== -->
+    <section id="adminTab-edit" class="space-y-4">
+
+      <!-- ช่องค้นหา -->
+      <div class="card-dark rounded-2xl p-4 space-y-2">
+        <label class="block text-xs font-bold text-emerald-400">ค้นหานักแข่ง (พิมพ์เลข BIB, ชื่อ หรือเบอร์โทร)</label>
+        <input type="text" id="searchRiderInput" oninput="filterAdminRiders()" placeholder="เช่น 101 หรือ สมชาย..."
+          class="input-dark w-full rounded-xl px-4 py-3 text-sm font-semibold" />
+      </div>
+
+      <!-- รายชื่อนักแข่งสำหรับกดเลือกแก้ไข -->
+      <div id="adminRiderList" class="space-y-2">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">กำลังโหลดรายชื่อ...</div>
+      </div>
+
+      <!-- กล่องแก้ไขนักแข่งที่เลือก -->
+      <div id="editModalBox" class="hidden card-dark rounded-2xl p-5 border-2 border-lime-400/70 space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <div>
+            <span class="text-[10px] font-bold text-lime-400 uppercase">กำลังแก้ไขข้อมูล</span>
+            <h2 class="text-xl font-black text-white">BIB <span id="editBibDisplay" class="text-lime-400">-</span></h2>
+          </div>
+          <button onclick="closeEditBox()" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold">✕ ปิด</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">ชื่อ - นามสกุล</label>
+            <input type="text" id="editName" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">เบอร์โทรศัพท์</label>
+            <input type="text" id="editPhone" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">รุ่นรถ</label>
+            <input type="text" id="editBike" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">ทีม / ชมรม</label>
+            <input type="text" id="editTeam" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">เสื้อที่ระลึก (ระบุไซส์/สถานะ)</label>
+            <input type="text" id="editShirt" placeholder="เช่น L (ฟรี) หรือ XL (+100.-)" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">ตำบล (กรณีลงรุ่น 10)</label>
+            <select id="editSubdistrict" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+              <option value="">-- ไม่ระบุ --</option>
+              <option value="ต.โป่งสา">ต.โป่งสา</option>
+              <option value="ต.ยั้งเมิน">ต.ยั้งเมิน</option>
+              <option value="ต.ป่าแป๋">ต.ป่าแป๋</option>
+              <option value="ต.บ่อแก้ว">ต.บ่อแก้ว</option>
+              <option value="ต.แม่สาบ">ต.แม่สาบ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ติ๊กเพิ่มรุ่น / ย้ายรุ่น -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-emerald-400">ติ๊กเลือกรุ่นแข่งขันทั้งหมดของนักแข่งคนนี้ (เพิ่ม/ย้ายรุ่นได้ทันที)</label>
+          <div id="editClassGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- สรุปยอดส่วนต่างที่ต้องเก็บเพิ่มหน้างาน -->
+        <div class="rounded-2xl bg-emerald-950/60 border border-emerald-500/50 p-4 space-y-2">
+          <div class="flex justify-between text-xs text-zinc-300">
+            <span>ยอดเดิมที่ชำระแล้ว:</span>
+            <span id="editOldFeeText" class="font-bold">0.-</span>
+          </div>
+          <div class="flex justify-between text-xs text-zinc-300">
+            <span>ยอดรวมใหม่ทั้งหมด:</span>
+            <span id="editNewFeeText" class="font-bold text-white">0.-</span>
+          </div>
+          <div class="border-t border-emerald-700/50 pt-2 flex justify-between items-center">
+            <span class="text-sm font-bold text-lime-300">ส่วนต่างเก็บเพิ่มหน้างาน:</span>
+            <span id="editDiffFeeText" class="text-2xl font-black text-lime-400">0.-</span>
+          </div>
+        </div>
+
+        <button onclick="saveRiderChanges()" id="btnSaveEdit"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base shadow-lg">
+          💾 บันทึกการเปลี่ยนแปลงลงตาราง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: รับสมัครใหม่หน้างาน (Walk-in) ==================== -->
+    <section id="adminTab-walkin" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-4">
+        <div class="border-b border-zinc-800 pb-2">
+          <h2 class="text-lg font-extrabold italic text-white">รับสมัครใหม่หน้างาน (ออกเลข BIB ทันที)</h2>
+          <p class="text-xs text-zinc-400">ไม่ต้องแนบสลิป • รองรับการรับเงินสดหน้าโต๊ะ</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">ชื่อ - นามสกุล *</label>
+            <input type="text" id="wiName" placeholder="ชื่อนักแข่ง" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">เบอร์โทรศัพท์</label>
+            <input type="tel" id="wiPhone" placeholder="08XXXXXXXX" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">รุ่นรถ *</label>
+            <input type="text" id="wiBike" placeholder="เช่น CRF 250" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">ทีม / ชมรม</label>
+            <input type="text" id="wiTeam" placeholder="ชื่อทีม" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-emerald-400">เลือกรุ่นการแข่งขัน *</label>
+          <div id="wiClassGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="wiSubdistrictBox" class="hidden bg-amber-950/40 border border-amber-500/50 p-3 rounded-xl">
+          <label class="block text-xs font-bold text-amber-300 mb-1">เลือกตำบล (รุ่น 10 ท้องถิ่น) *</label>
+          <select id="wiSubdistrict" class="input-dark w-full rounded-xl px-3 py-2 text-sm">
+            <option value="">-- เลือกตำบล --</option>
+            <option value="ต.โป่งสา">ต.โป่งสา</option>
+            <option value="ต.ยั้งเมิน">ต.ยั้งเมิน</option>
+            <option value="ต.ป่าแป๋">ต.ป่าแป๋</option>
+            <option value="ต.บ่อแก้ว">ต.บ่อแก้ว</option>
+            <option value="ต.แม่สาบ">ต.แม่สาบ</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">เสื้อที่ระลึก (รุ่น 1-4,13 ฟรี / อื่นๆ +100.-)</label>
+            <select id="wiShirt" onchange="updateWalkinFee()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+              <option value="ไม่รับเสื้อ">ไม่รับเสื้อ</option>
+              <option value="S">ไซส์ S</option>
+              <option value="M">ไซส์ M</option>
+              <option value="L">ไซส์ L</option>
+              <option value="XL">ไซส์ XL</option>
+              <option value="2XL">ไซส์ 2XL</option>
+              <option value="3XL">ไซส์ 3XL</option>
+              <option value="4XL">ไซส์ 4XL</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-300 mb-1">วิธีชำระเงินหน้างาน</label>
+            <select id="wiPayMethod" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+              <option value="ชำระเงินสดหน้างาน">💵 ชำระเงินสดหน้างาน</option>
+              <option value="โอนหน้างานแล้ว">📲 โอนหน้างานแล้ว</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-950/60 border border-emerald-500/50 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-zinc-300 block">ยอดเงินที่ต้องเก็บหน้างาน</span>
+            <span id="wiBibZoneText" class="text-[11px] text-emerald-400">กรุณาเลือกรุ่น</span>
+          </div>
+          <span id="wiTotalFee" class="text-3xl font-black text-lime-400">0.-</span>
+        </div>
+
+        <button onclick="submitWalkin()" id="btnSubmitWalkin"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base shadow-lg">
+          ✅ บันทึกสมัครหน้างาน & ออกเลข BIB
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ================== ตั้งค่าหลัก ==================
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
+    const ADMIN_PIN = "1312"; // รหัสผ่านเข้าหน้าแอดมิน (เปลี่ยนได้ตามต้องการ)
+    // ================================================
+
+    const RACE_CLASSES = [
+      { id: 1,  name: "1. OPEN รถใหญ่ 201 CC ขึ้นไป", fee: 500 },
+      { id: 2,  name: "2. OPEN รถเล็ก ไม่เกิน 200 CC", fee: 500 },
+      { id: 3,  name: "3. มือใหม่รถใหญ่ รถใหญ่ 201 CC ขึ้นไป", fee: 500 },
+      { id: 4,  name: "4. มือใหม่รถเล็ก ไม่เกิน 200 CC", fee: 500 },
+      { id: 5,  name: "5. บังลม+ซุปเปอร์คัพ", fee: 300 },
+      { id: 6,  name: "6. VIP 40 ปีขึ้นไป", fee: 300 },
+      { id: 7,  name: "7. เยาวชน ไม่เกิน 20 ปี", fee: 300 },
+      { id: 8,  name: "8. ชนเผ่า", fee: 300 },
+      { id: 9,  name: "9. เลดี้ (ฟรีค่าสมัคร)", fee: 0 },
+      { id: 10, name: "10. ท้องถิ่น (โป่งสา, ยั้งเมิน, ป่าแป๋, บ่อแก้ว, แม่สาบ)", fee: 100 },
+      { id: 11, name: "11. ท่องเที่ยวแอ่วดอย (ถ้วย 50 ใบ)", fee: 300 },
+      { id: 12, name: "12. อาวุโส ok 50+", fee: 300 },
+      { id: 13, name: "13. OPEN รวมรถ", fee: 500 }
+    ];
+
+    let allRiders = [];
+    let editingRider = null;
+    let editSelectedIds = [];
+    let wiSelectedIds = [];
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById("pinGate").classList.add("hidden");
+        loadAllRiders();
+        renderWalkinClasses();
+      } else {
+        alert("รหัส PIN ไม่ถูกต้องครับ");
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById("adminTab-edit").classList.toggle("hidden", tab !== "edit");
+      document.getElementById("adminTab-walkin").classList.toggle("hidden", tab !== "walkin");
+      document.getElementById("tabBtn-edit").className = tab === "edit"
+        ? "py-2.5 px-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs"
+        : "py-2.5 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs";
+      document.getElementById("tabBtn-walkin").className = tab === "walkin"
+        ? "py-2.5 px-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs"
+        : "py-2.5 px-2 rounded-lg text-zinc-400 hover:text-white font-bold text-xs";
+    }
+
+    async function loadAllRiders() {
+      const listEl = document.getElementById("adminRiderList");
+      listEl.innerHTML = `<div class="card-dark rounded-2xl p-6 text-center text-xs text-zinc-400">⏳ กำลังโหลดข้อมูลจาก Google Sheets...</div>`;
+      try {
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster`);
+        const data = await res.json();
+        allRiders = data.riders || [];
+        filterAdminRiders();
+      } catch (err) {
+        listEl.innerHTML = `<div class="card-dark rounded-2xl p-6 text-center text-xs text-red-400">โหลดข้อมูลไม่สำเร็จ: ${err.message}</div>`;
+      }
+    }
+
+    function filterAdminRiders() {
+      const q = document.getElementById("searchRiderInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("adminRiderList");
+
+      const filtered = allRiders.filter(r =>
+        String(r.bib).includes(q) ||
+        String(r.riderName).toLowerCase().includes(q) ||
+        String(r.phone || "").includes(q)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-dark rounded-2xl p-6 text-center text-xs text-zinc-500">ไม่พบรายชื่อที่ค้นหา</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => `
+        <div class="card-dark rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-emerald-950 border border-emerald-600/50 flex flex-col items-center justify-center shrink-0">
+              <span class="text-[8px] text-emerald-400 font-bold">BIB</span>
+              <span class="text-base font-extrabold text-lime-400 leading-none">${r.bib}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${r.riderName}</p>
+              <p class="text-[11px] text-emerald-400 truncate">${r.classNames}</p>
+              <p class="text-[10px] text-zinc-400">ยอดเดิม: ${r.totalFee || 0}.- • เสื้อ: ${r.shirtSize || "-"}</p>
+            </div>
+          </div>
+          <button onclick="openEditRider(${r.bib})"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-extrabold text-xs shrink-0">
+            แก้ไข / เพิ่มรุ่น
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function openEditRider(bib) {
+      const rider = allRiders.find(r => Number(r.bib) === Number(bib));
+      if (!rider) return;
+
+      editingRider = rider;
+      editSelectedIds = String(rider.classIds || "")
+        .split(",")
+        .map(s => Number(s.trim()))
+        .filter(n => !isNaN(n) && n > 0);
+
+      document.getElementById("editBibDisplay").textContent = rider.bib;
+      document.getElementById("editName").value = rider.rawName || rider.riderName || "";
+      document.getElementById("editPhone").value = rider.phone || "";
+      document.getElementById("editBike").value = rider.bikeModel || "";
+      document.getElementById("editTeam").value = rider.teamName || "";
+      document.getElementById("editShirt").value = rider.shirtSize || "";
+      document.getElementById("editSubdistrict").value = rider.subdistrict || "";
+
+      renderEditClasses();
+      const box = document.getElementById("editModalBox");
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeEditBox() {
+      document.getElementById("editModalBox").classList.add("hidden");
+      editingRider = null;
+    }
+
+    function renderEditClasses() {
+      const grid = document.getElementById("editClassGrid");
+      grid.innerHTML = RACE_CLASSES.map(c => {
+        const checked = editSelectedIds.includes(c.id);
+        return `
+          <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer ${
+            checked ? "bg-emerald-950/60 border-emerald-500 text-white font-bold" : "bg-[#161b18] border-zinc-800 text-zinc-300"
+          }">
+            <div class="flex items-center gap-2 pr-1">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleEditClass(${c.id})" class="accent-emerald-500 w-4 h-4" />
+              <span>${c.name}</span>
+            </div>
+            <span class="text-lime-400 font-bold shrink-0">${c.fee === 0 ? "ฟรี" : c.fee + ".-"}</span>
+          </label>
+        `;
+      }).join("");
+
+      const selectedObjs = RACE_CLASSES.filter(c => editSelectedIds.includes(c.id));
+      const newClassFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+      const shirtStr = document.getElementById("editShirt").value;
+      const hasPaidShirt = shirtStr.includes("+100");
+      const newTotal = newClassFee + (hasPaidShirt ? 100 : 0);
+      const oldTotal = Number(editingRider.totalFee) || 0;
+      const diff = newTotal - oldTotal;
+
+      document.getElementById("editOldFeeText").textContent = `${oldTotal.toLocaleString()}.-`;
+      document.getElementById("editNewFeeText").textContent = `${newTotal.toLocaleString()}.-`;
+      document.getElementById("editDiffFeeText").textContent = diff > 0 ? `+${diff.toLocaleString()}.-` : `${diff.toLocaleString()}.-`;
+    }
+
+    function toggleEditClass(id) {
+      if (editSelectedIds.includes(id)) {
+        editSelectedIds = editSelectedIds.filter(x => x !== id);
+      } else {
+        editSelectedIds.push(id);
+      }
+      renderEditClasses();
+    }
+
+    async function saveRiderChanges() {
+      if (!editingRider) return;
+      if (editSelectedIds.length === 0) return alert("ต้องเลือกอย่างน้อย 1 รุ่นครับ");
+
+      const btn = document.getElementById("btnSaveEdit");
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังบันทึกการแก้ไข...";
+
+      try {
+        const selectedObjs = RACE_CLASSES.filter(c => editSelectedIds.includes(c.id));
+        const shirtStr = document.getElementById("editShirt").value.trim();
+        const hasPaidShirt = shirtStr.includes("+100");
+        const newTotal = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + (hasPaidShirt ? 100 : 0);
+
+        const payload = {
+          action: "updateRider",
+          bib: editingRider.bib,
+          riderName: document.getElementById("editName").value.trim(),
+          phone: document.getElementById("editPhone").value.trim(),
+          bikeModel: document.getElementById("editBike").value.trim(),
+          teamName: document.getElementById("editTeam").value.trim(),
+          shirtSize: shirtStr,
+          subdistrict: document.getElementById("editSubdistrict").value,
+          classIds: editSelectedIds,
+          classNames: selectedObjs.map(c => c.name).join(", "),
+          totalFee: newTotal
+        };
+
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === "success") {
+          alert(`✅ อัปเดตข้อมูล BIB ${editingRider.bib} เรียบร้อยแล้ว!`);
+          closeEditBox();
+          loadAllRiders();
+        } else {
+          alert("เกิดข้อผิดพลาด: " + result.message);
+        }
+      } catch (err) {
+        alert("เชื่อมต่อไม่ได้: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 บันทึกการเปลี่ยนแปลงลงตาราง";
+      }
+    }
+
+    // ==================== WALK-IN LOGIC ====================
+    function renderWalkinClasses() {
+      const grid = document.getElementById("wiClassGrid");
+      grid.innerHTML = RACE_CLASSES.map(c => {
+        const checked = wiSelectedIds.includes(c.id);
+        return `
+          <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer ${
+            checked ? "bg-emerald-950/60 border-emerald-500 text-white font-bold" : "bg-[#161b18] border-zinc-800 text-zinc-300"
+          }">
+            <div class="flex items-center gap-2 pr-1">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWalkinClass(${c.id})" class="accent-emerald-500 w-4 h-4" />
+              <span>${c.name}</span>
+            </div>
+            <span class="text-lime-400 font-bold shrink-0">${c.fee === 0 ? "ฟรี" : c.fee + ".-"}</span>
+          </label>
+        `;
+      }).join("");
+      updateWalkinFee();
+    }
+
+    function toggleWalkinClass(id) {
+      if (wiSelectedIds.includes(id)) {
+        wiSelectedIds = wiSelectedIds.filter(x => x !== id);
+      } else {
+        wiSelectedIds.push(id);
+      }
+      renderWalkinClasses();
+    }
+
+    function updateWalkinFee() {
+      document.getElementById("wiSubdistrictBox").classList.toggle("hidden", !wiSelectedIds.includes(10));
+
+      const selectedObjs = RACE_CLASSES.filter(c => wiSelectedIds.includes(c.id));
+      const classFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+      const shirtVal = document.getElementById("wiShirt").value;
+      const hasFreeShirt = wiSelectedIds.some(id => [1, 2, 3, 4, 13].includes(id));
+
+      let extraShirt = 0;
+      if (shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt && wiSelectedIds.length > 0) {
+        extraShirt = 100;
+      }
+
+      const total = classFee + extraShirt;
+      document.getElementById("wiTotalFee").textContent = `${total.toLocaleString()}.-`;
+
+      const isOpen = wiSelectedIds.includes(1) || wiSelectedIds.includes(2) || wiSelectedIds.includes(13);
+      document.getElementById("wiBibZoneText").textContent = wiSelectedIds.length === 0
+        ? "กรุณาเลือกรุ่น"
+        : isOpen ? "โซนเลข BIB: 1 - 100 (OPEN)" : "โซนเลข BIB: 101 ขึ้นไป";
+    }
+
+    async function submitWalkin() {
+      const name = document.getElementById("wiName").value.trim();
+      const bike = document.getElementById("wiBike").value.trim();
+      if (!name) return alert("กรุณากรอกชื่อนักแข่งครับ");
+      if (!bike) return alert("กรุณากรอกรุ่นรถครับ");
+      if (wiSelectedIds.length === 0) return alert("กรุณาเลือกรุ่นอย่างน้อย 1 รุ่นครับ");
+      if (wiSelectedIds.includes(10) && !document.getElementById("wiSubdistrict").value) {
+        return alert("กรุณาเลือกตำบลสำหรับรุ่น 10 ครับ");
+      }
+
+      const btn = document.getElementById("btnSubmitWalkin");
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังออกเลข BIB...";
+
+      try {
+        const selectedObjs = RACE_CLASSES.filter(c => wiSelectedIds.includes(c.id));
+        const classFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
+        const shirtVal = document.getElementById("wiShirt").value;
+        const hasFreeShirt = wiSelectedIds.some(id => [1, 2, 3, 4, 13].includes(id));
+        const extraShirt = (shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt) ? 100 : 0;
+        const shirtLabel = shirtVal === "ไม่รับเสื้อ" ? "ไม่รับเสื้อ" : hasFreeShirt ? `${shirtVal} (ฟรี)` : `${shirtVal} (+100.-)`;
+
+        const payload = {
+          action: "register",
+          submissionId: "WALKIN-" + Date.now(),
+          riderName: name,
+          phone: document.getElementById("wiPhone").value.trim(),
+          bikeModel: bike,
+          teamName: document.getElementById("wiTeam").value.trim(),
+          shirtSize: shirtLabel,
+          subdistrict: document.getElementById("wiSubdistrict").value,
+          classIds: wiSelectedIds,
+          classNames: selectedObjs.map(c => c.name).join(", "),
+          isOpenPrimary: wiSelectedIds.includes(1) || wiSelectedIds.includes(2) || wiSelectedIds.includes(13),
+          totalFee: classFee + extraShirt,
+          paymentNote: document.getElementById("wiPayMethod").value
+        };
+
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === "success") {
+          alert(`🎉 สมัครหน้างานสำเร็จ!\nชื่อ: ${name}\nได้เลข BIB: ${result.bib}`);
+          ["wiName", "wiPhone", "wiBike", "wiTeam", "wiSubdistrict"].forEach(id => document.getElementById(id).value = "");
+          document.getElementById("wiShirt").value = "ไม่รับเสื้อ";
+          wiSelectedIds = [];
+          renderWalkinClasses();
+          loadAllRiders();
+        } else {
+          alert("ผิดพลาด: " + result.message);
+        }
+      } catch (err) {
+        alert("เชื่อมต่อไม่ได้: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ บันทึกสมัครหน้างาน & ออกเลข BIB";
+      }
+    }
+  </script>
+</body>
+</html>
