@@ -41,7 +41,7 @@
   <!-- แถบปุ่มสั่งพิมพ์ (ซ่อนอัตโนมัติตอนสั่ง Print) -->
   <div class="no-print max-w-[210mm] mx-auto mb-4 bg-zinc-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
     <div>
-      <h2 class="text-sm font-extrabold text-lime-400">ป้ายรวม QR Code สำหรับทีมงานสต๊าฟ (ขนาด A4)</h2>
+      <h2 class="text-sm font-extrabold text-lime-400">ป้ายรวม QR Code สำหรับทีมงานสต๊าฟและนักแข่ง (ขนาด A4)</h2>
       <p class="text-xs text-zinc-400">กดปุ่มด้านขวาเพื่อพิมพ์ลงกระดาษ A4 แปะบอร์ดกองอำนวยการวันอาทิตย์ที่ 13 ธ.ค. 69</p>
     </div>
     <button onclick="window.print()"
@@ -57,19 +57,19 @@
     <div class="border-b-2 border-emerald-700 pb-3 mb-4 flex items-center justify-between gap-3">
       <div>
         <span class="inline-block bg-emerald-800 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded tracking-wider">
-          SNAPTIME STAFF ACCESS • 13 ธันวาคม 2569
+          SNAPTIME ACCESS • 13 ธันวาคม 2569
         </span>
         <h1 class="text-xl font-black text-gray-900 mt-1">
-          จุดสแกนเข้าใช้งานระบบเจ้าหน้าที่ • มิตติ้งโป่งสาเอ็นดูโร่ V2
+          จุดสแกนเข้าใช้งานระบบ & เช็กผลการแข่งขัน • มิตติ้งโป่งสาเอ็นดูโร่ V2
         </h1>
       </div>
       <div class="bg-amber-100 border-2 border-amber-500 rounded-xl px-4 py-1.5 text-center shrink-0">
-        <span class="block text-[10px] font-bold text-amber-800">รหัส PIN ทุกจุด</span>
+        <span class="block text-[10px] font-bold text-amber-800">รหัส PIN สต๊าฟ</span>
         <span class="text-2xl font-black tracking-widest text-gray-900">1312</span>
       </div>
     </div>
 
-    <!-- ตาราง QR Code ทั้ง 7 จุด (3 คอลัมน์ พอดี 1 หน้า A4) -->
+    <!-- ตาราง QR Code ทั้ง 8 จุด (3 คอลัมน์ พอดี 1 หน้า A4) -->
     <div id="qrGridContainer" class="grid grid-cols-3 gap-3"></div>
 
     <!-- หมายเหตุข้อควรระวังด้านล่างป้าย -->
@@ -146,18 +146,18 @@
         badgeColor: "bg-gray-900 text-lime-300"
       },
       {
-        badge: "สำหรับนักแข่ง / ผู้ชม",
-        title: "หน้าหลัก & แรงกิ้งสด",
-        sub: "ดูรายชื่อ / เช็กผลเวลา 6 จุดตรวจ",
-        url: `${BASE_URL}/index.html`,
-        accent: "border-emerald-500 bg-emerald-50/20",
+        badge: "สำหรับนักแข่ง (ไม่ต้องใส่ PIN)",
+        title: "LEADERBOARD & สลิปเวลา",
+        sub: "เช็กอันดับแยกรุ่น, Overall และสลิป 6 จุด",
+        url: `${BASE_URL}/leaderboard.html`,
+        accent: "border-emerald-600 bg-emerald-50/30",
         badgeColor: "bg-emerald-600 text-white"
       }
     ];
 
     const container = document.getElementById("qrGridContainer");
 
-    STAFF_POINTS.forEach((pt, idx) => {
+    STAFF_POINTS.forEach((pt) => {
       const card = document.createElement("div");
       card.className = `border-2 ${pt.accent} rounded-2xl p-3 flex flex-col items-center text-center justify-between`;
 
