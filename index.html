@@ -54,8 +54,8 @@
     <p class="text-[11px] text-zinc-400 mt-1">ห้ามกดย้อนกลับ ปิดหน้าจอ หรือรีเฟรช</p>
   </div>
 
-  <!-- Top Event Banner + เมนูนำทางด้านบน 3 ปุ่ม -->
-  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 pt-3.5 pb-3">
+  <!-- Top Event Banner + เมนูนำทางด้านบน 4 ปุ่ม -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-3 pt-3.5 pb-3">
     <div class="max-w-lg mx-auto space-y-2.5">
       <div class="flex items-center gap-2.5">
         <button onclick="prevStep()" id="topBackBtn" class="hidden w-10 h-10 rounded-full bg-[#141a17] border border-emerald-700/70 flex items-center justify-center text-emerald-400 hover:bg-emerald-950 transition shrink-0 text-lg font-bold">
@@ -76,22 +76,27 @@
         </div>
       </div>
 
-      <!-- แถบเมนูด้านบน -->
-      <nav class="card-dark p-1 rounded-xl grid grid-cols-3 gap-1">
+      <!-- แถบเมนูด้านบน 4 ปุ่ม -->
+      <nav class="card-dark p-1 rounded-xl grid grid-cols-4 gap-1">
         <button onclick="switchMainView('register')" id="nav-register"
-          class="py-2 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition">
+          class="py-2 px-1 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-[11px] flex items-center justify-center gap-1 shadow transition">
           <span>🏁</span>
           <span>สมัครแข่ง</span>
         </button>
         <button onclick="switchMainView('roster')" id="nav-roster"
-          class="py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          class="py-2 px-1 rounded-lg text-zinc-400 hover:text-white font-bold text-[11px] flex items-center justify-center gap-1 transition">
           <span>📋</span>
-          <span class="truncate">ดูรายชื่อและเบอร์</span>
+          <span class="truncate">รายชื่อ/เบอร์</span>
+        </button>
+        <button onclick="switchMainView('leaderboard')" id="nav-leaderboard"
+          class="py-2 px-1 rounded-lg text-zinc-400 hover:text-white font-bold text-[11px] flex items-center justify-center gap-1 transition">
+          <span>🏆</span>
+          <span>แรงกิ้ง</span>
         </button>
         <button onclick="switchMainView('info')" id="nav-info"
-          class="py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+          class="py-2 px-1 rounded-lg text-zinc-400 hover:text-white font-bold text-[11px] flex items-center justify-center gap-1 transition">
           <span>📌</span>
-          <span class="truncate">รายละเอียดงาน</span>
+          <span class="truncate">รายละเอียด</span>
         </button>
       </nav>
     </div>
@@ -118,7 +123,6 @@
       <!-- Wizard Container (5 ขั้นตอน) -->
       <div id="wizardContainer" class="space-y-5">
 
-        <!-- 5-Step Progress Indicator -->
         <div class="card-dark rounded-2xl p-4 space-y-3">
           <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
             <div id="wizardProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 20%;"></div>
@@ -167,7 +171,7 @@
           </p>
         </div>
 
-        <!-- STEP 1: ยืนยันเบอร์โทรศัพท์ -->
+        <!-- STEP 1 -->
         <div id="stepPanel-1" class="space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 1/5</span>
@@ -191,7 +195,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: ข้อมูลผู้สมัคร -->
+        <!-- STEP 2 -->
         <div id="stepPanel-2" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 2/5</span>
@@ -223,7 +227,7 @@
           </div>
         </div>
 
-        <!-- STEP 3: เลือกรุ่นการแข่งขัน + เลือกเสื้อตามเงื่อนไขรุ่น -->
+        <!-- STEP 3 -->
         <div id="stepPanel-3" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 3/5</span>
@@ -233,7 +237,6 @@
 
           <div id="classListContainer" class="space-y-2.5"></div>
 
-          <!-- ช่องเลือกตำบล (แสดงเฉพาะเมื่อเลือกรุ่น 10) -->
           <div id="subdistrictBox" class="hidden bg-amber-950/40 border border-amber-500/50 p-4 rounded-2xl space-y-1.5">
             <label class="block text-xs font-bold text-amber-300">เลือกตำบลภูมิลำเนา (บังคับสำหรับรุ่น 10 ท้องถิ่น) *</label>
             <select id="subdistrict" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm border-amber-500/50">
@@ -246,7 +249,6 @@
             </select>
           </div>
 
-          <!-- ส่วนจัดการเสื้อที่ระลึก (รุ่น 1-4, 13 ฟรี vs รุ่น 5-12 ซื้อเพิ่ม +100 บาท) -->
           <div id="shirtOptionSection" class="hidden card-dark rounded-2xl p-4 border-emerald-600/40 space-y-3">
             <div id="freeShirtNotice" class="hidden space-y-2">
               <div class="flex items-center justify-between">
@@ -293,7 +295,7 @@
           </div>
         </div>
 
-        <!-- STEP 4: ชำระเงิน & แนบไฟล์ -->
+        <!-- STEP 4 -->
         <div id="stepPanel-4" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 4/5</span>
@@ -334,7 +336,6 @@
             </div>
           </div>
 
-          <!-- อัปโหลดสลิป -->
           <div id="slipUploadSection" class="space-y-1.5">
             <label class="block text-xs font-semibold text-zinc-300">สลิปโอนเงิน <span class="text-emerald-400">*</span></label>
             <label for="slipFile" id="slipDropzone"
@@ -346,7 +347,6 @@
             <input type="file" id="slipFile" accept="image/*" class="hidden" onchange="handleSlipSelect(event)" />
           </div>
 
-          <!-- อัปโหลดรูปนักแข่ง -->
           <div class="space-y-1.5">
             <label class="block text-xs font-semibold text-zinc-300">รูปนักแข่ง <span class="text-zinc-500">(ไม่บังคับ)</span></label>
             <label for="riderPhotoFile" id="photoDropzone"
@@ -368,7 +368,7 @@
           </div>
         </div>
 
-        <!-- STEP 5: ตรวจสอบ & ยืนยัน -->
+        <!-- STEP 5 -->
         <div id="stepPanel-5" class="hidden space-y-4">
           <div>
             <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">STEP 5/5</span>
@@ -424,9 +424,8 @@
 
       </div>
 
-      <!-- ==================== RESULT VIEW: หน้าสรุป & การ์ดโชว์หลังสมัครสำเร็จ ==================== -->
+      <!-- ==================== RESULT VIEW ==================== -->
       <div id="registrationResultView" class="hidden space-y-4">
-
         <div class="card-dark p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
           <button type="button" onclick="switchResultMode('card')" id="btnResultCard"
             class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
@@ -440,9 +439,7 @@
           </button>
         </div>
 
-        <!-- โหมด A: การ์ดโชว์ -->
         <div id="resultPanelCard" class="flex flex-col items-center space-y-4">
-
           <div id="racePassCapture" class="rounded-3xl border-2 border-emerald-500/60 shadow-2xl text-white">
             <div id="passBgLayer" class="hidden"></div>
             <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-transparent to-[#04140e]/95"></div>
@@ -513,7 +510,6 @@
           </div>
         </div>
 
-        <!-- โหมด B: หน้าสรุปข้อมูลใบสมัคร -->
         <div id="resultPanelSummary" class="hidden space-y-4">
           <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
@@ -560,7 +556,6 @@
             + ลงทะเบียนนักแข่งท่านอื่นเพิ่ม
           </button>
         </div>
-
       </div>
     </section>
 
@@ -587,10 +582,32 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: รายละเอียดงาน ==================== -->
+    <!-- ==================== VIEW 3: แรงกิ้ง / ผลการแข่งขัน (เปิดไส้ใน 6 จุดกันประท้วง) ==================== -->
+    <section id="view-leaderboard" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold italic text-white">ผลการแข่งขัน Live (6 จุดตรวจ)</h2>
+            <p class="text-[11px] text-zinc-400">แตะที่ชื่อนักแข่งเพื่อดูเวลาผ่าน START, PC1–PC4, FINISH</p>
+          </div>
+          <button onclick="loadLeaderboardData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-zinc-950 text-xs font-extrabold">
+            🔄 อัปเดตผล
+          </button>
+        </div>
+
+        <select id="lbFilterClassSelect" onchange="renderLeaderboardCards()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold text-lime-400">
+          <option value="1">รุ่นที่ 1 : OPEN รถใหญ่ 201 CC ขึ้นไป</option>
+        </select>
+      </div>
+
+      <div id="leaderboardCardsContainer" class="space-y-2.5">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">กำลังโหลดผลการแข่งขัน...</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: รายละเอียดงาน ==================== -->
     <section id="view-info" class="hidden space-y-4">
 
-      <!-- 1. ข้อมูลสนามและพิกัด -->
       <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -608,7 +625,6 @@
         </a>
       </div>
 
-      <!-- 2. เบอร์โทรติดต่อคณะผู้จัดงาน -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">ORGANIZER CONTACTS</span>
@@ -651,7 +667,6 @@
         </div>
       </div>
 
-      <!-- 3. ตารางค่าสมัครและเงินรางวัลทั้ง 13 รุ่น -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">CLASSES & PRIZES</span>
@@ -738,19 +753,16 @@
         </div>
         <p class="text-[11px] text-zinc-400">* หมายเหตุ: รุ่นที่ 5–12 สามารถสั่งซื้อเสื้อที่ระลึกเพิ่มได้ในขั้นตอนสมัคร ตัวละ 100 บาท</p>
       </div>
-
     </section>
 
   </main>
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // ================== ตั้งค่าหลัก ==================
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
-    const PROMPTPAY_ID = "0902853098"; // นายสมศักดิ์ จิตร์อ่อน (ธนาคารกรุงไทย)
+    const PROMPTPAY_ID = "0902853098";
     const OPEN_TIME_ISO = "2026-11-28T18:00:00+07:00";
     const BYPASS_COUNTDOWN = true;
-    // ================================================
 
     const RACE_CLASSES = [
       { id: 1,  name: "1. OPEN รถใหญ่ 201 CC ขึ้นไป", fee: 500, sub: "กลุ่ม BIB: OPEN (1–100) • แถมเสื้อที่ระลึกฟรี" },
@@ -768,10 +780,6 @@
       { id: 13, name: "13. OPEN รวมรถ", fee: 500, sub: "กลุ่ม BIB: OPEN (1–100) • แถมเสื้อที่ระลึกฟรี" }
     ];
 
-    // กติกาห้ามควบรุ่น:
-    // รุ่นที่ 1 ห้ามควบ 2, 3, 4, 5, 10 (ควบ 13 ได้)
-    // รุ่นที่ 2 ห้ามควบ 1, 3, 4, 10 (ควบ 13 ได้)
-    // รุ่นที่ 13 ห้ามควบ 3, 4, 10 (ควบ 1, 2 ได้)
     const FORBIDDEN_PAIRS = {
       1: [2, 3, 4, 5, 10],
       2: [1, 3, 4, 10],
@@ -795,6 +803,7 @@
     let slipBase64 = "";
     let riderPhotoBase64 = "";
     let cachedRoster = [];
+    let cachedStandings = [];
     let isSubmitting = false;
     let currentSubmissionId = "";
 
@@ -1033,9 +1042,7 @@
     }
 
     function validateStep3() {
-      if (selectedClassIds.length === 0) {
-        return alert("กรุณากดเลือกรุ่นการแข่งขันอย่างน้อย 1 รุ่นครับ");
-      }
+      if (selectedClassIds.length === 0) return alert("กรุณากดเลือกรุ่นการแข่งขันอย่างน้อย 1 รุ่นครับ");
       if (selectedClassIds.includes(10) && !document.getElementById("subdistrict").value) {
         return alert("กรุณาเลือกตำบลภูมิลำเนาสำหรับรุ่นที่ 10 ด้วยครับ");
       }
@@ -1093,9 +1100,7 @@
       const shirtInfo = getShirtSummary();
       const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + shirtInfo.extraCost;
 
-      if (totalFee > 0 && !slipBase64) {
-        return alert("กรุณาแนบสลิปโอนเงินก่อนไปขั้นตอนตรวจสอบครับ");
-      }
+      if (totalFee > 0 && !slipBase64) return alert("กรุณาแนบสลิปโอนเงินก่อนไปขั้นตอนตรวจสอบครับ");
 
       document.getElementById("sumName").textContent = document.getElementById("riderName").value.trim();
       document.getElementById("sumClasses").textContent = selectedObjs.map(c => c.name).join(", ");
@@ -1133,9 +1138,7 @@
         const shirtInfo = getShirtSummary();
         const totalFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0) + shirtInfo.extraCost;
 
-        if (!currentSubmissionId) {
-          currentSubmissionId = generateSubmissionId();
-        }
+        if (!currentSubmissionId) currentSubmissionId = generateSubmissionId();
 
         const payload = {
           action: "register",
@@ -1272,24 +1275,33 @@
     }
 
     function switchMainView(viewName) {
-      ["register", "roster", "info"].forEach(v => {
+      ["register", "roster", "leaderboard", "info"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
         const navBtn = document.getElementById(`nav-${v}`);
         navBtn.className = v === viewName
-          ? "py-2 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow transition"
-          : "py-2 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition";
+          ? "py-2 px-1 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-[11px] flex items-center justify-center gap-1 shadow transition"
+          : "py-2 px-1 rounded-lg text-zinc-400 hover:text-white font-bold text-[11px] flex items-center justify-center gap-1 transition";
       });
       document.getElementById("topBackBtn").classList.toggle("hidden", viewName !== "register" || currentStep === 1 || !document.getElementById("registrationResultView").classList.contains("hidden"));
       if (viewName === "roster") loadRosterData();
+      if (viewName === "leaderboard") loadLeaderboardData();
     }
 
     function populateRosterFilter() {
-      const sel = document.getElementById("filterClassSelect");
+      const selRoster = document.getElementById("filterClassSelect");
+      const selLb = document.getElementById("lbFilterClassSelect");
+      selLb.innerHTML = "";
+
       RACE_CLASSES.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c.name;
-        sel.appendChild(opt);
+        const opt1 = document.createElement("option");
+        opt1.value = c.id;
+        opt1.textContent = c.name;
+        selRoster.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = c.id;
+        opt2.textContent = c.name;
+        selLb.appendChild(opt2);
       });
     }
 
@@ -1337,6 +1349,90 @@
           </span>
         </div>
       `).join("");
+    }
+
+    // ==================== LEADERBOARD & 6-CHECKPOINT SPLIT VIEW ====================
+    async function loadLeaderboardData() {
+      const container = document.getElementById("leaderboardCardsContainer");
+      container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังคำนวณเวลาผ่าน 6 จุดตรวจ...</div>`;
+      try {
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=getLeaderboard`);
+        const data = await res.json();
+        cachedStandings = data.standings || [];
+        renderLeaderboardCards();
+      } catch (err) {
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-red-400">โหลดผลแข่งขันไม่สำเร็จ กรุณากดอัปเดตผล</div>`;
+      }
+    }
+
+    function renderLeaderboardCards() {
+      const selectedClassId = Number(document.getElementById("lbFilterClassSelect").value);
+      const container = document.getElementById("leaderboardCardsContainer");
+
+      // กรองเฉพาะนักแข่งที่ลงสมัครรุ่นนี้ (รองรับควบรุ่นขี่รอบเดียว)
+      const classRiders = cachedStandings.filter(r => r.classIds.includes(selectedClassId));
+
+      if (classRiders.length === 0) {
+        container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการปล่อยตัวในรุ่นนี้</div>`;
+        return;
+      }
+
+      let validRank = 0;
+      container.innerHTML = classRiders.map(r => {
+        if (r.isComplete) validRank++;
+        const rankBadge = r.isComplete
+          ? (validRank <= 3
+              ? `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-yellow-500 text-zinc-950 font-black text-base flex items-center justify-center shrink-0 shadow">${validRank}</div>`
+              : `<div class="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-600/50 text-lime-400 font-black text-base flex items-center justify-center shrink-0">${validRank}</div>`)
+          : `<div class="w-10 h-10 rounded-xl bg-red-950/60 border border-red-700/60 text-red-400 font-extrabold text-[10px] flex items-center justify-center shrink-0">DNF</div>`;
+
+        const cps = r.checkpoints || {};
+        const cpOrder = ["START", "PC1", "PC2", "PC3", "PC4", "FINISH"];
+        const cpLabels = { START: "ปล่อยตัว", PC1: "PC 1", PC2: "PC 2", PC3: "PC 3", PC4: "PC 4", FINISH: "เส้นชัย" };
+
+        const splitsHtml = cpOrder.map(cp => {
+          const log = cps[cp];
+          return `
+            <div class="flex justify-between items-center py-1.5 border-b border-zinc-800/70 last:border-0 text-xs">
+              <span class="font-bold ${log ? "text-zinc-300" : "text-red-400"}">${cpLabels[cp]} (${cp})</span>
+              <span class="font-mono font-bold ${log ? "text-lime-400" : "text-red-400"}">${log ? log.str : "❌ ไม่พบเวลาผ่านจุดนี้"}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card-dark rounded-2xl overflow-hidden border ${r.isComplete ? "border-zinc-800" : "border-red-900/50"}">
+            <div onclick="toggleSplitDetail('split-${selectedClassId}-${r.bib}')" class="p-3.5 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-zinc-900/40 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                ${rankBadge}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black bg-zinc-800 text-emerald-400 px-1.5 py-0.5 rounded">BIB ${r.bib}</span>
+                    <span class="text-sm font-bold text-white truncate">${r.riderName}</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-400 truncate mt-0.5">${[r.teamName, r.bikeModel].filter(Boolean).join(" • ") || "อิสระ"}</p>
+                  ${!r.isComplete ? `<p class="text-[10px] text-red-400 font-semibold mt-0.5">⚠️ ขาดจุดตรวจ: ${r.missingCps.join(", ")}</p>` : `<p class="text-[10px] text-emerald-400/80 mt-0.5">✓ ผ่านครบทั้ง 6 จุดตรวจ (แตะดูเวลาแต่ละจุด)</p>`}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono text-base font-black ${r.isComplete ? "text-lime-400" : "text-zinc-500"}">${r.netFormatted}</div>
+                <span class="text-[10px] text-zinc-500">ดูรายละเอียด ▾</span>
+              </div>
+            </div>
+
+            <!-- กล่องกางดูเวลาผ่าน 6 จุดตรวจ (กันประท้วงหน้าเวที) -->
+            <div id="split-${selectedClassId}-${r.bib}" class="hidden bg-[#0c0f0e] border-t border-zinc-800 px-4 py-3 space-y-1">
+              <p class="text-[10px] font-bold text-emerald-400 uppercase mb-1">บันทึกเวลาผ่านด่านทั้งหมด (BIB ${r.bib})</p>
+              ${splitsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSplitDetail(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle("hidden");
     }
   </script>
 </body>
