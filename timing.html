@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ระบบจับเวลาภาคสนาม | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #090b0a; color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+    .card-dark { background-color: #121614; border: 1px solid #1f2923; }
+    .numpad-btn { background-color: #161b18; border: 1px solid #26332c; active: scale-95; }
+    .numpad-btn:active { background-color: #1f2923; transform: scale(0.96); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- PIN Gate -->
+  <div id="pinGate" class="fixed inset-0 z-50 bg-[#090b0a] flex items-center justify-center p-4">
+    <div class="card-dark rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border-emerald-600/50">
+      <span class="inline-block bg-lime-400 text-emerald-950 text-xs font-black px-3 py-1 rounded-lg">SNAPTIME MARSHAL</span>
+      <h1 class="text-xl font-extrabold italic text-white">ระบบจับเวลาภาคสนาม (6 จุด)</h1>
+      <p class="text-xs text-zinc-400">รองรับการทำงานแบบไม่มีสัญญาณเน็ตในป่า (Offline Sync)</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="รหัส PIN กรรมการ (1312)"
+        onkeydown="if(event.key==='Enter') checkPin()"
+        class="bg-[#161b18] border border-zinc-700 w-full rounded-2xl px-4 py-3.5 text-center text-2xl font-extrabold tracking-widest text-white" />
+      <button onclick="checkPin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base">
+        เข้าประจำจุดจับเวลา →
+      </button>
+    </div>
+  </div>
+
+  <!-- Header & Sync Status -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 py-3">
+    <div class="max-w-lg mx-auto space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black bg-lime-400 text-emerald-950 px-2 py-0.5 rounded">TIMING POINT</span>
+          <h1 class="text-base font-extrabold italic text-white mt-0.5">มิตติ้งโป่งสาเอ็นดูโร่ V2</h1>
+        </div>
+        <div class="text-right">
+          <div id="liveClock" class="font-mono text-xl font-black text-lime-400 tracking-wider">00:00:00</div>
+          <div id="netBadge" class="text-[10px] font-bold text-emerald-400">● ออนไลน์พร้อมส่งข้อมูล</div>
+        </div>
+      </div>
+
+      <!-- แถบสถานะ Sync & โหลดรายชื่อลงเครื่อง -->
+      <div class="card-dark rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+        <button onclick="cacheRosterOffline()" id="btnCacheRoster"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-600/50 text-emerald-300 font-bold text-[11px] shrink-0">
+          📥 โหลดรายชื่อ (<span id="cachedCount">0</span>)
+        </button>
+        <button onclick="syncPendingLogs()" id="btnSyncNow"
+          class="flex-1 py-1.5 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5">
+          <span>☁️ ค้างส่ง: <strong id="pendingCount" class="text-amber-400">0</strong> รายการ</span>
+          <span class="text-lime-400 underline">ส่งเดี๋ยวนี้</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg w-full mx-auto px-4 pt-3 flex-1 space-y-4">
+
+    <!-- 1. เลือกจุดประจำการของกรรมการ -->
+    <div class="card-dark rounded-2xl p-3 space-y-2">
+      <label class="block text-[11px] font-bold text-emerald-400 uppercase">เลือกจุดตรวจที่ประจำการอยู่ *</label>
+      <div class="grid grid-cols-3 gap-1.5" id="cpButtonsGrid">
+        <button type="button" onclick="selectCheckpoint('START')" data-cp="START" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">🚦 ปล่อยตัว</button>
+        <button type="button" onclick="selectCheckpoint('PC1')" data-cp="PC1" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">📍 PC 1</button>
+        <button type="button" onclick="selectCheckpoint('PC2')" data-cp="PC2" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">📍 PC 2</button>
+        <button type="button" onclick="selectCheckpoint('PC3')" data-cp="PC3" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">📍 PC 3</button>
+        <button type="button" onclick="selectCheckpoint('PC4')" data-cp="PC4" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">📍 PC 4</button>
+        <button type="button" onclick="selectCheckpoint('FINISH')" data-cp="FINISH" class="cp-btn py-2.5 rounded-xl border text-xs font-extrabold transition">🏁 เส้นชัย</button>
+      </div>
+    </div>
+
+    <!-- 2. กล้องสแกน QR Code (เปิด-ปิดได้) -->
+    <div class="card-dark rounded-2xl p-3 space-y-2">
+      <button type="button" onclick="toggleQrScanner()" id="btnToggleQr"
+        class="w-full py-2.5 rounded-xl bg-[#161b18] border border-emerald-600/50 text-lime-400 font-bold text-xs flex items-center justify-center gap-2">
+        <span>📷 เปิดกล้องสแกน QR Code จากบัตรนักแข่ง</span>
+      </button>
+      <div id="qrReaderWrapper" class="hidden rounded-xl overflow-hidden border border-emerald-500/50">
+        <div id="qr-reader" class="w-full"></div>
+      </div>
+    </div>
+
+    <!-- 3. หน้าจอแสดงเลข BIB ที่กด + ชื่อนักแข่งแบบเรียลไทม์ + แป้นตัวเลข -->
+    <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+      <div class="bg-[#090b0a] border-2 border-emerald-500/70 rounded-2xl p-3 text-center">
+        <span class="text-[10px] font-bold text-zinc-400 uppercase block">เลข BIB ที่กำลังจะบันทึก</span>
+        <div id="bibDisplay" class="text-5xl font-black tracking-widest text-lime-400 my-1 min-h-[48px]">---</div>
+        <div id="riderPreview" class="text-xs font-semibold text-zinc-400 truncate">พิมพ์เลข BIB หรือสแกน QR Code</div>
+      </div>
+
+      <!-- แป้นตัวเลขขนาดใหญ่ กดง่ายแม้มือเปื้อนดิน -->
+      <div class="grid grid-cols-3 gap-2 select-none">
+        <button type="button" onclick="pressNum('1')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">1</button>
+        <button type="button" onclick="pressNum('2')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">2</button>
+        <button type="button" onclick="pressNum('3')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">3</button>
+        <button type="button" onclick="pressNum('4')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">4</button>
+        <button type="button" onclick="pressNum('5')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">5</button>
+        <button type="button" onclick="pressNum('6')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">6</button>
+        <button type="button" onclick="pressNum('7')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">7</button>
+        <button type="button" onclick="pressNum('8')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">8</button>
+        <button type="button" onclick="pressNum('9')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">9</button>
+        <button type="button" onclick="clearBib()" class="py-3.5 rounded-xl bg-red-950/50 border border-red-800/60 text-sm font-bold text-red-300">ล้าง</button>
+        <button type="button" onclick="pressNum('0')" class="numpad-btn py-3.5 rounded-xl text-2xl font-extrabold text-white">0</button>
+        <button type="button" onclick="backspaceBib()" class="py-3.5 rounded-xl bg-zinc-800 border border-zinc-700 text-lg font-bold text-zinc-300">⌫</button>
+      </div>
+
+      <button type="button" onclick="punchTimestamp()"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 active:scale-[0.98] text-zinc-950 font-black text-lg shadow-lg shadow-emerald-950/70 transition">
+        ⏱️ บันทึกเวลาจุด <span id="punchBtnCpLabel">FINISH</span> ทันที!
+      </button>
+    </div>
+
+    <!-- 4. ประวัติ 10 คันล่าสุดที่เครื่องนี้บันทึก (แก้ไขเลข BIB / ลบรายการที่กดพลาดได้) -->
+    <div class="card-dark rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold italic text-white">ประวัติล่าสุดในเครื่องนี้ (10 คันล่าสุด)</h2>
+        <span class="text-[10px] text-zinc-400">กดผิดแก้เลขได้ทันที</span>
+      </div>
+      <div id="recentLogsList" class="space-y-2">
+        <p class="text-xs text-zinc-500 text-center py-4">ยังไม่มีการบันทึกเวลาในเครื่องนี้</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ================== ตั้งค่าหลัก ==================
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
+    const MARSHAL_PIN = "1312";
+    // ================================================
+
+    const STORAGE_ROSTER_KEY = "pongsa_v2_roster_cache";
+    const STORAGE_LOGS_KEY   = "pongsa_v2_timing_logs";
+    const STORAGE_CP_KEY     = "pongsa_v2_selected_cp";
+
+    let currentBib = "";
+    let selectedCheckpoint = localStorage.getItem(STORAGE_CP_KEY) || "START";
+    let rosterMap = {};
+    let html5QrCode = null;
+    let isScanning = false;
+
+    function checkPin() {
+      if (document.getElementById("pinInput").value.trim() === MARSHAL_PIN) {
+        document.getElementById("pinGate").classList.add("hidden");
+        initTimingApp();
+      } else {
+        alert("รหัส PIN ไม่ถูกต้องครับ");
+      }
+    }
+
+    function initTimingApp() {
+      loadCachedRosterFromStorage();
+      selectCheckpoint(selectedCheckpoint);
+      renderRecentLogs();
+      updateSyncBadges();
+
+      // โหลดรายชื่อล่าสุดจากชีตอัตโนมัติถ้ามีเน็ต
+      if (navigator.onLine) {
+        cacheRosterOffline(true);
+        syncPendingLogs(true);
+      }
+
+      // อัปเดตนาฬิกาทุก 100ms
+      setInterval(() => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("th-TH", { hour12: false });
+        const tenth = Math.floor(now.getMilliseconds() / 100);
+        document.getElementById("liveClock").textContent = `${timeStr}.${tenth}`;
+      }, 100);
+
+      // ดักจับสถานะเน็ต & Auto Sync ทุก 15 วินาที
+      window.addEventListener("online", () => { updateNetStatus(); syncPendingLogs(true); });
+      window.addEventListener("offline", updateNetStatus);
+      updateNetStatus();
+      setInterval(() => { if (navigator.onLine) syncPendingLogs(true); }, 15000);
+    }
+
+    function updateNetStatus() {
+      const badge = document.getElementById("netBadge");
+      if (navigator.onLine) {
+        badge.className = "text-[10px] font-bold text-emerald-400";
+        badge.textContent = "● ออนไลน์พร้อมส่งข้อมูล";
+      } else {
+        badge.className = "text-[10px] font-bold text-amber-400";
+        badge.textContent = "● โหมดออฟไลน์ (เก็บลงเครื่องไว้ก่อน)";
+      }
+    }
+
+    function selectCheckpoint(cp) {
+      selectedCheckpoint = cp;
+      localStorage.setItem(STORAGE_CP_KEY, cp);
+      document.getElementById("punchBtnCpLabel").textContent = cp;
+
+      document.querySelectorAll(".cp-btn").forEach(btn => {
+        const isSelected = btn.getAttribute("data-cp") === cp;
+        btn.className = isSelected
+          ? "cp-btn py-2.5 rounded-xl border border-lime-400 bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 text-xs font-black shadow transition"
+          : "cp-btn py-2.5 rounded-xl border border-zinc-800 bg-[#161b18] text-zinc-300 text-xs font-bold transition";
+      });
+    }
+
+    // โหลดรายชื่อเก็บลง LocalStorage สำหรับใช้งานในป่าแบบไม่มีเน็ต
+    async function cacheRosterOffline(silent = false) {
+      const btn = document.getElementById("btnCacheRoster");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster`);
+        const data = await res.json();
+        const riders = data.riders || [];
+        const map = {};
+        riders.forEach(r => {
+          map[Number(r.bib)] = {
+            name: r.riderName,
+            bike: r.bikeModel || "",
+            classes: r.classNames || ""
+          };
+        });
+        localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(map));
+        loadCachedRosterFromStorage();
+        if (!silent) alert(`✅ โหลดรายชื่อนักแข่ง ${riders.length} คนลงเครื่องเรียบร้อย พร้อมลุยในป่า!`);
+      } catch (err) {
+        if (!silent) alert("โหลดรายชื่อไม่สำเร็จ (ตรวจสอบสัญญาณเน็ต): " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function loadCachedRosterFromStorage() {
+      try {
+        rosterMap = JSON.parse(localStorage.getItem(STORAGE_ROSTER_KEY) || "{}");
+        document.getElementById("cachedCount").textContent = Object.keys(rosterMap).length;
+      } catch (e) {
+        rosterMap = {};
+      }
+    }
+
+    // แป้นตัวเลข & พรีวิวชื่อนักแข่ง
+    function pressNum(digit) {
+      if (currentBib.length >= 4) return;
+      currentBib += digit;
+      updateBibDisplay();
+    }
+
+    function backspaceBib() {
+      currentBib = currentBib.slice(0, -1);
+      updateBibDisplay();
+    }
+
+    function clearBib() {
+      currentBib = "";
+      updateBibDisplay();
+    }
+
+    function updateBibDisplay() {
+      const disp = document.getElementById("bibDisplay");
+      const prev = document.getElementById("riderPreview");
+
+      if (!currentBib) {
+        disp.textContent = "---";
+        prev.className = "text-xs font-semibold text-zinc-400 truncate";
+        prev.textContent = "พิมพ์เลข BIB หรือสแกน QR Code";
+        return;
+      }
+
+      disp.textContent = currentBib;
+      const rider = rosterMap[Number(currentBib)];
+      if (rider) {
+        prev.className = "text-xs font-bold text-emerald-400 truncate";
+        prev.textContent = `✅ ${rider.name} ${rider.bike ? "• " + rider.bike : ""}`;
+      } else {
+        prev.className = "text-xs font-semibold text-amber-400 truncate";
+        prev.textContent = `⚠️ ไม่พบ BIB ${currentBib} ในรายชื่อที่โหลดไว้ (ยังกดบันทึกเวลาได้)`;
+      }
+    }
+
+    // บันทึกเวลาลงเครื่องทันที (0ms) + สั่ง Sync ขึ้นชีต
+    function punchTimestamp(bibOverride = null) {
+      const bibVal = bibOverride ? String(bibOverride) : currentBib;
+      const bibNum = Number(bibVal);
+      if (!bibNum) return alert("กรุณากดเลข BIB ก่อนบันทึกเวลาครับ");
+
+      const now = new Date();
+      const tsMs = now.getTime();
+      const timeStr = now.toLocaleTimeString("th-TH", { hour12: false }) + "." + Math.floor(now.getMilliseconds() / 100);
+      const rider = rosterMap[bibNum];
+
+      const newLog = {
+        logId: `${selectedCheckpoint}-${bibNum}-${tsMs}`,
+        bib: bibNum,
+        riderName: rider ? rider.name : `BIB ${bibNum}`,
+        checkpoint: selectedCheckpoint,
+        timestampMs: tsMs,
+        readableTime: timeStr,
+        synced: false
+      };
+
+      const allLogs = getLocalLogs();
+      allLogs.unshift(newLog);
+      saveLocalLogs(allLogs);
+
+      if (navigator.vibrate) navigator.vibrate(120);
+      clearBib();
+      renderRecentLogs();
+      updateSyncBadges();
+
+      if (navigator.onLine) {
+        syncPendingLogs(true);
+      }
+    }
+
+    function getLocalLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalLogs(logs) {
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function updateSyncBadges() {
+      const pending = getLocalLogs().filter(l => !l.synced).length;
+      document.getElementById("pendingCount").textContent = pending;
+    }
+
+    async function syncPendingLogs(silent = false) {
+      const allLogs = getLocalLogs();
+      const pending = allLogs.filter(l => !l.synced);
+      if (pending.length === 0) {
+        if (!silent) alert("✅ ข้อมูลเวลาทั้งหมดถูกส่งขึ้น Google Sheets ครบถ้วนแล้วครับ");
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "syncBatchTimes", logs: pending })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          const syncedSet = new Set(result.syncedIds || []);
+          const updated = allLogs.map(item => syncedSet.has(item.logId) ? { ...item, synced: true } : item);
+          saveLocalLogs(updated);
+          renderRecentLogs();
+          updateSyncBadges();
+          if (!silent) alert(`☁️ ส่งข้อมูลเวลาขึ้นเซิร์ฟเวอร์สำเร็จ ${syncedSet.size} รายการ!`);
+        }
+      } catch (err) {
+        if (!silent) alert("ยังส่งข้อมูลไม่ได้ (ไม่มีสัญญาณเน็ต): ข้อมูลยังปลอดภัยอยู่ในเครื่องครับ");
+      }
+    }
+
+    function renderRecentLogs() {
+      const listEl = document.getElementById("recentLogsList");
+      const logs = getLocalLogs().slice(0, 10);
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">ยังไม่มีการบันทึกเวลาในเครื่องนี้</p>`;
+        return;
+      }
+
+      listEl.innerHTML = logs.map(item => `
+        <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-emerald-950 text-lime-400 font-black text-xs">BIB ${item.bib}</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-bold text-[10px]">${item.checkpoint}</span>
+              <span class="font-mono text-xs font-extrabold text-white">${item.readableTime}</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 truncate mt-1">${item.riderName} • ${item.synced ? '<span class="text-emerald-400">✓ ส่งชีตแล้ว</span>' : '<span class="text-amber-400">⏳ รอส่ง</span>'}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editLogBib('${item.logId}', ${item.bib})" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 text-[11px] font-bold">แก้เลข</button>
+            <button onclick="deleteLog('${item.logId}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/60 text-red-300 text-[11px] font-bold">ลบ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function editLogBib(logId, oldBib) {
+      const input = prompt(`แก้ไขเลข BIB จาก ${oldBib} เป็นเลขอะไรครับ:`, oldBib);
+      if (!input) return;
+      const newBib = Number(input.replace(/\D/g, ""));
+      if (!newBib) return alert("เลข BIB ไม่ถูกต้องครับ");
+
+      const rider = rosterMap[newBib];
+      const allLogs = getLocalLogs().map(l => l.logId === logId ? {
+        ...l,
+        bib: newBib,
+        riderName: rider ? rider.name : `BIB ${newBib}`
+      } : l);
+      saveLocalLogs(allLogs);
+      renderRecentLogs();
+
+      if (navigator.onLine) {
+        fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "editTimeLogBib", logId: logId, newBib: newBib })
+        }).catch(() => {});
+      }
+    }
+
+    async function deleteLog(logId) {
+      if (!confirm("ยืนยันลบรายการบันทึกเวลานี้ใช่ไหมครับ?")) return;
+      const allLogs = getLocalLogs().filter(l => l.logId !== logId);
+      saveLocalLogs(allLogs);
+      renderRecentLogs();
+      updateSyncBadges();
+
+      if (navigator.onLine) {
+        fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteTimeLog", logId: logId })
+        }).catch(() => {});
+      }
+    }
+
+    // กล้องสแกน QR Code จากบัตร Race Pass
+    function toggleQrScanner() {
+      const wrapper = document.getElementById("qrReaderWrapper");
+      const btn = document.getElementById("btnToggleQr");
+
+      if (isScanning) {
+        if (html5QrCode) {
+          html5QrCode.stop().then(() => {
+            wrapper.classList.add("hidden");
+            btn.innerHTML = `<span>📷 เปิดกล้องสแกน QR Code จากบัตรนักแข่ง</span>`;
+            isScanning = false;
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      wrapper.classList.remove("hidden");
+      btn.innerHTML = `<span class="text-red-400">✕ ปิดกล้องสแกน</span>`;
+      isScanning = true;
+
+      html5QrCode = new Html5Qrcode("qr-reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          // รูปแบบ QR ในการ์ด Race Pass คือ BIB:101|ชื่อนักแข่ง|PONGSA_ENDURO_V2
+          const match = decodedText.match(/BIB:(\d+)/i) || decodedText.match(/^(\d+)$/);
+          if (match) {
+            const scannedBib = match[1];
+            punchTimestamp(scannedBib);
+            alert(`✅ สแกน BIB ${scannedBib} จุด ${selectedCheckpoint} เรียบร้อย!`);
+          }
+        },
+        () => {}
+      ).catch(err => {
+        alert("เปิดกล้องไม่สำเร็จ: " + err);
+        wrapper.classList.add("hidden");
+        isScanning = false;
+      });
+    }
+  </script>
+</body>
+</html>
