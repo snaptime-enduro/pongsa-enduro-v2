@@ -30,7 +30,6 @@
       border-color: #22c55e;
       outline: none;
     }
-    /* สไตล์สลิปกระดาษความร้อนตามแบบตัวอย่าง */
     .thermal-slip {
       background-color: #f8fafc;
       color: #0f172a;
@@ -140,11 +139,10 @@
             class="px-4 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">ล้าง</button>
         </div>
 
-        <!-- รายชื่อตัวเลือกด่วนเมื่อพิมพ์ค้นหา -->
         <div id="slipQuickSuggestions" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
 
-      <!-- พื้นที่แสดงสลิปเวลา (สไตล์ใบเสร็จตามรูปตัวอย่าง) -->
+      <!-- พื้นที่แสดงสลิปเวลา -->
       <div id="slipWrapper" class="hidden flex flex-col items-center space-y-3">
         <div id="thermalSlipCapture" class="thermal-slip w-full max-w-[360px] rounded-2xl p-5 shadow-2xl border border-slate-300">
           <!-- หัวสลิป -->
@@ -181,7 +179,7 @@
             <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
               <span>⏱️ สรุปเวลาแต่ละจุด • เวลาตามนาฬิกา</span>
             </div>
-            <div id="slipCheckpointsList" class="space-y-1 text-xs pt-1">
+            <div id="slipCheckpointsList" class="space-y-1.5 text-xs pt-1">
               <!-- Render 6 checkpoints -->
             </div>
           </div>
@@ -245,8 +243,8 @@
       { id: 13, name: "13. OPEN รวมรถ" }
     ];
 
-    let allRoster = [];      // รายชื่อผู้สมัครทั้งหมด (ใช้นับตัวหารจำนวนคนทั้งหมดในรุ่น)
-    let standingsList = [];  // ข้อมูลเวลาและสถานะจุดตรวจจาก Timing_Logs
+    let allRoster = [];
+    let standingsList = [];
     let currentSlipBib = null;
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -302,12 +300,31 @@
       }
     }
 
+    // ฟังก์ชันแปลงเวลาให้สะอาด (ตัด Sat Dec 30 1899 และ GMT+0642 ออกทั้งหมด)
+    function formatCleanClockTime(log) {
+      if (!log) return "ไม่พบข้อมูล";
+      if (log.ms && !isNaN(Number(log.ms))) {
+        const d = new Date(Number(log.ms));
+        const timePart = d.toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Bangkok",
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        const tenth = Math.floor((Number(log.ms) % 1000) / 100);
+        return `${timePart}.${tenth}`;
+      }
+      // กรณีไม่มี ms ให้ดึงเฉพาะตัวเลข HH:mm:ss จากสตริง
+      const match = String(log.str || "").match(/(\d{2}:\d{2}:\d{2}(?:\.\d+)?)/);
+      return match ? match[1] : String(log.str || "-");
+    }
+
     // ==================== 1. ตารางแรงกิ้งแยกรุ่น (1-13) ====================
     function renderClassStandings() {
       const classId = Number(document.getElementById("classSelect").value);
       const container = document.getElementById("classStandingsContainer");
 
-      // นับจำนวนผู้สมัครทั้งหมดในรุ่นนี้ (ตัวหารตามที่กำหนด)
       const totalRegisteredInClass = allRoster.filter(r =>
         String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(classId)
       ).length;
@@ -387,13 +404,12 @@
       `;
     }
 
-    // ==================== 3. สลิปเช็กผลรายบุคคล (เหมือนรูปตัวอย่าง) ====================
+    // ==================== 3. สลิปเช็กผลรายบุคคล ====================
     function renderQuickSuggestions() {
       const q = document.getElementById("slipSearchInput").value.trim().toLowerCase();
       const box = document.getElementById("slipQuickSuggestions");
 
       if (!q) {
-        // แสดงปุ่มลัด 8 คันแรกที่วิ่งเข้าเส้นชัยแล้ว
         const topRiders = standingsList.slice(0, 8);
         box.innerHTML = topRiders.map(r => `
           <button type="button" onclick="openRiderSlip(${r.bib}, false)"
@@ -422,7 +438,6 @@
       const q = document.getElementById("slipSearchInput").value.trim();
       renderQuickSuggestions();
 
-      // ถ้าพิมพ์เลข BIB ตรงเป๊ะ ให้เปิดสลิปทันที
       const exactBib = Number(q);
       if (exactBib > 0 && allRoster.some(r => Number(r.bib) === exactBib)) {
         openRiderSlip(exactBib, false);
@@ -495,7 +510,7 @@
         noteEl.classList.remove("hidden");
       }
 
-      // แสดงเวลาผ่านทั้ง 6 จุดตรวจ
+      // แสดงเวลาผ่านทั้ง 6 จุดตรวจแบบสะอาด (ไม่มีวันที่และ GMT+0642)
       const cps = (standingInfo && standingInfo.checkpoints) || {};
       const cpMeta = [
         { key: "START",  label: "START (ปล่อยตัว)" },
@@ -508,18 +523,17 @@
 
       document.getElementById("slipCheckpointsList").innerHTML = cpMeta.map(cp => {
         const log = cps[cp.key];
+        const cleanTime = formatCleanClockTime(log);
         return `
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between items-center gap-2">
             <span class="font-bold text-slate-700">${cp.label}</span>
-            <span class="font-mono-num font-extrabold ${log ? "text-slate-900" : "text-red-600"}">
-              ${log ? log.str : "ไม่พบข้อมูล"}
+            <span class="font-mono-num font-extrabold text-sm ${log ? "text-slate-900" : "text-red-600"}">
+              ${cleanTime}
             </span>
           </div>
         `;
       }).join("");
 
-      // คำนวณอันดับเทียบในกลุ่ม All รวม (Overall) และแต่ละรุ่นที่ลงสมัคร
-      // ตัวหาร = จำนวนผู้สมัครทั้งหมดในกลุ่ม/รุ่นนั้น
       const completeOverall = standingsList.filter(s => s.isComplete);
       const overallRankIdx = completeOverall.findIndex(s => Number(s.bib) === targetBib);
       const overallRankStr = overallRankIdx !== -1
@@ -537,12 +551,10 @@
         const clsObj = RACE_CLASSES.find(c => c.id === cId);
         const clsName = clsObj ? `รุ่น ${clsObj.name}` : `รุ่นที่ ${cId}`;
 
-        // ตัวหาร = ผู้สมัครทั้งหมดในรุ่น cId
         const totalInClass = allRoster.filter(r =>
           String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(cId)
         ).length;
 
-        // อันดับในรุ่น cId (นับเฉพาะคนที่ผ่านครบ 6 จุด)
         const completeInClass = standingsList.filter(s => s.isComplete && s.classIds.includes(cId));
         const rankIdx = completeInClass.findIndex(s => Number(s.bib) === targetBib);
         const rankStr = rankIdx !== -1
