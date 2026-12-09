@@ -61,14 +61,12 @@
     <!-- ==================== TAB 1: ค้นหา & เพิ่มรุ่น/ย้ายรุ่นนักแข่งเดิม ==================== -->
     <section id="adminTab-edit" class="space-y-4">
 
-      <!-- ช่องค้นหา -->
       <div class="card-dark rounded-2xl p-4 space-y-2">
         <label class="block text-xs font-bold text-emerald-400">ค้นหานักแข่ง (พิมพ์เลข BIB, ชื่อ หรือเบอร์โทร)</label>
         <input type="text" id="searchRiderInput" oninput="filterAdminRiders()" placeholder="เช่น 101 หรือ สมชาย..."
           class="input-dark w-full rounded-xl px-4 py-3 text-sm font-semibold" />
       </div>
 
-      <!-- รายชื่อนักแข่งสำหรับกดเลือกแก้ไข -->
       <div id="adminRiderList" class="space-y-2">
         <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">กำลังโหลดรายชื่อ...</div>
       </div>
@@ -117,13 +115,11 @@
           </div>
         </div>
 
-        <!-- ติ๊กเพิ่มรุ่น / ย้ายรุ่น -->
         <div class="space-y-2">
           <label class="block text-xs font-bold text-emerald-400">ติ๊กเลือกรุ่นแข่งขันทั้งหมดของนักแข่งคนนี้ (เพิ่ม/ย้ายรุ่นได้ทันที)</label>
           <div id="editClassGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- สรุปยอดส่วนต่างที่ต้องเก็บเพิ่มหน้างาน -->
         <div class="rounded-2xl bg-emerald-950/60 border border-emerald-500/50 p-4 space-y-2">
           <div class="flex justify-between text-xs text-zinc-300">
             <span>ยอดเดิมที่ชำระแล้ว:</span>
@@ -152,7 +148,7 @@
       <div class="card-dark rounded-2xl p-4 space-y-4">
         <div class="border-b border-zinc-800 pb-2">
           <h2 class="text-lg font-extrabold italic text-white">รับสมัครใหม่หน้างาน (ออกเลข BIB ทันที)</h2>
-          <p class="text-xs text-zinc-400">ไม่ต้องแนบสลิป • รองรับการรับเงินสดหน้าโต๊ะ</p>
+          <p class="text-xs text-zinc-400">ไม่ต้องแนบสลิป • รองรับการรับเงินสดหน้าโต๊ะ (รุ่น 500.- บังคับเลือกไซส์เสื้อ)</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -193,16 +189,17 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
-            <label class="block text-xs text-zinc-300 mb-1">เสื้อที่ระลึก (รุ่น 1-4,13 ฟรี / อื่นๆ +100.-)</label>
-            <select id="wiShirt" onchange="updateWalkinFee()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <label id="wiShirtLabel" class="block text-xs text-zinc-300 mb-1">เสื้อที่ระลึก (รุ่น 300/100.- ซื้อเพิ่ม +100.-)</label>
+            <select id="wiShirt" onchange="updateWalkinFee()" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+              <option value="" hidden>-- เลือกไซส์เสื้อ (บังคับ) --</option>
               <option value="ไม่รับเสื้อ">ไม่รับเสื้อ</option>
-              <option value="S">ไซส์ S</option>
-              <option value="M">ไซส์ M</option>
-              <option value="L">ไซส์ L</option>
-              <option value="XL">ไซส์ XL</option>
-              <option value="2XL">ไซส์ 2XL</option>
-              <option value="3XL">ไซส์ 3XL</option>
-              <option value="4XL">ไซส์ 4XL</option>
+              <option value="S">ไซส์ S (อก 36")</option>
+              <option value="M">ไซส์ M (อก 38")</option>
+              <option value="L">ไซส์ L (อก 40")</option>
+              <option value="XL">ไซส์ XL (อก 42")</option>
+              <option value="2XL">ไซส์ 2XL (อก 44")</option>
+              <option value="3XL">ไซส์ 3XL (อก 46")</option>
+              <option value="4XL">ไซส์ 4XL (อก 48")</option>
             </select>
           </div>
           <div>
@@ -234,7 +231,7 @@
   <script>
     // ================== ตั้งค่าหลัก ==================
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
-    const ADMIN_PIN = "1312"; // รหัสผ่านเข้าหน้าแอดมิน (เปลี่ยนได้ตามต้องการ)
+    const ADMIN_PIN = "1312"; // รหัสผ่านเข้าหน้าแอดมิน
     // ================================================
 
     const RACE_CLASSES = [
@@ -481,11 +478,37 @@
 
       const selectedObjs = RACE_CLASSES.filter(c => wiSelectedIds.includes(c.id));
       const classFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
-      const shirtVal = document.getElementById("wiShirt").value;
-      const hasFreeShirt = wiSelectedIds.some(id => [1, 2, 3, 4, 13].includes(id));
+      const hasFreeShirt = selectedObjs.some(c => c.fee === 500);
 
+      // จัดการตัวเลือกไซส์เสื้อ: รุ่น 500 บาท บังคับเลือกไซส์เสื้อ (ซ่อน "ไม่รับเสื้อ")
+      const shirtSelect = document.getElementById("wiShirt");
+      const shirtLabel = document.getElementById("wiShirtLabel");
+      const noShirtOpt = shirtSelect.querySelector('option[value="ไม่รับเสื้อ"]');
+      const emptyOpt = shirtSelect.querySelector('option[value=""]');
+
+      if (hasFreeShirt) {
+        shirtLabel.innerHTML = 'เสื้อที่ระลึก (แถมฟรีรุ่น 500.-) <span class="text-lime-400 font-bold">* บังคับเลือกไซส์</span>';
+        shirtSelect.classList.add("border-lime-400/70");
+        noShirtOpt.disabled = true;
+        noShirtOpt.hidden = true;
+        emptyOpt.hidden = false;
+        if (shirtSelect.value === "ไม่รับเสื้อ") {
+          shirtSelect.value = "";
+        }
+      } else {
+        shirtLabel.innerHTML = 'เสื้อที่ระลึก (รุ่น 300/100.- ซื้อเพิ่ม +100.-)';
+        shirtSelect.classList.remove("border-lime-400/70");
+        noShirtOpt.disabled = false;
+        noShirtOpt.hidden = false;
+        emptyOpt.hidden = true;
+        if (shirtSelect.value === "") {
+          shirtSelect.value = "ไม่รับเสื้อ";
+        }
+      }
+
+      const shirtVal = shirtSelect.value;
       let extraShirt = 0;
-      if (shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt && wiSelectedIds.length > 0) {
+      if (shirtVal && shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt && wiSelectedIds.length > 0) {
         extraShirt = 100;
       }
 
@@ -508,17 +531,23 @@
         return alert("กรุณาเลือกตำบลสำหรับรุ่น 10 ครับ");
       }
 
+      const selectedObjs = RACE_CLASSES.filter(c => wiSelectedIds.includes(c.id));
+      const hasFreeShirt = selectedObjs.some(c => c.fee === 500);
+      const shirtVal = document.getElementById("wiShirt").value;
+
+      if (hasFreeShirt && (!shirtVal || shirtVal === "ไม่รับเสื้อ")) {
+        document.getElementById("wiShirt").focus();
+        return alert("รุ่นค่าสมัคร 500 บาท แถมเสื้อที่ระลึกฟรี กรุณาเลือกไซส์เสื้อให้นักแข่งด้วยครับ");
+      }
+
       const btn = document.getElementById("btnSubmitWalkin");
       btn.disabled = true;
       btn.textContent = "⏳ กำลังออกเลข BIB...";
 
       try {
-        const selectedObjs = RACE_CLASSES.filter(c => wiSelectedIds.includes(c.id));
         const classFee = selectedObjs.reduce((sum, c) => sum + c.fee, 0);
-        const shirtVal = document.getElementById("wiShirt").value;
-        const hasFreeShirt = wiSelectedIds.some(id => [1, 2, 3, 4, 13].includes(id));
-        const extraShirt = (shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt) ? 100 : 0;
-        const shirtLabel = shirtVal === "ไม่รับเสื้อ" ? "ไม่รับเสื้อ" : hasFreeShirt ? `${shirtVal} (ฟรี)` : `${shirtVal} (+100.-)`;
+        const extraShirt = (shirtVal && shirtVal !== "ไม่รับเสื้อ" && !hasFreeShirt) ? 100 : 0;
+        const shirtLabel = (!shirtVal || shirtVal === "ไม่รับเสื้อ") ? "ไม่รับเสื้อ" : hasFreeShirt ? `${shirtVal} (ฟรี)` : `${shirtVal} (+100.-)`;
 
         const payload = {
           action: "register",
@@ -544,7 +573,7 @@
         const result = await res.json();
 
         if (result.status === "success") {
-          alert(`🎉 สมัครหน้างานสำเร็จ!\nชื่อ: ${name}\nได้เลข BIB: ${result.bib}`);
+          alert(`🎉 สมัครหน้างานสำเร็จ!\nชื่อ: ${name}\nได้เลข BIB: ${result.bib}\nเสื้อ: ${shirtLabel}`);
           ["wiName", "wiPhone", "wiBike", "wiTeam", "wiSubdistrict"].forEach(id => document.getElementById(id).value = "");
           document.getElementById("wiShirt").value = "ไม่รับเสื้อ";
           wiSelectedIds = [];
