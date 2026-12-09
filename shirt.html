@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>จุดแจก & ขายเสื้อที่ระลึก | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #090b0a; color: #f3f4f6; }
+    .card-dark { background-color: #121614; border: 1px solid #1f2923; }
+    .input-dark { background-color: #161b18; border: 1px solid #26332c; color: #ffffff; }
+    .input-dark:focus { border-color: #22c55e; outline: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- PIN Gate -->
+  <div id="pinGate" class="fixed inset-0 z-50 bg-[#090b0a] flex items-center justify-center p-4">
+    <div class="card-dark rounded-3xl p-6 max-w-sm w-full text-center space-y-4 border-emerald-600/50">
+      <span class="inline-block bg-lime-400 text-emerald-950 text-xs font-black px-3 py-1 rounded-lg">SNAPTIME SHIRT DESK</span>
+      <h1 class="text-xl font-extrabold italic text-white">จุดแจก & ขายเสื้อที่ระลึก</h1>
+      <p class="text-xs text-zinc-400">มิตติ้งโป่งสาเอ็นดูโร่ V2 • 13 ธ.ค. 69</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="รหัส PIN เจ้าหน้าที่ (1312)"
+        onkeydown="if(event.key==='Enter') checkPin()"
+        class="input-dark w-full rounded-2xl px-4 py-3.5 text-center text-2xl font-extrabold tracking-widest" />
+      <button onclick="checkPin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-base">
+        เข้าสู่ระบบจุดแจกเสื้อ →
+      </button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-4 py-3">
+    <div class="max-w-2xl mx-auto space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black bg-lime-400 text-emerald-950 px-2 py-0.5 rounded">SHIRT & STOCK</span>
+          <h1 class="text-base sm:text-lg font-extrabold italic text-white mt-0.5">จุดแจกเสื้อนักแข่ง & เช็คสต๊อค</h1>
+        </div>
+        <button onclick="refreshAllData()" class="px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-600/50 text-lime-400 text-xs font-bold">
+          🔄 รีเฟรช
+        </button>
+      </div>
+
+      <!-- 3 เมนูหลัก -->
+      <nav class="card-dark p-1 rounded-xl grid grid-cols-3 gap-1">
+        <button onclick="switchTab('rider')" id="tabBtn-rider"
+          class="py-2.5 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs">
+          👕 แจกเสื้อนักแข่ง
+        </button>
+        <button onclick="switchTab('walkin')" id="tabBtn-walkin"
+          class="py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs">
+          💵 ขายทั่วไป (250.-)
+        </button>
+        <button onclick="switchTab('stock')" id="tabBtn-stock"
+          class="py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs">
+          📦 สต๊อคเสื้อหลังบ้าน
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl w-full mx-auto px-4 pt-4 flex-1">
+
+    <!-- ==================== TAB 1: แจกเสื้อนักแข่งตามเลข BIB ==================== -->
+    <section id="tab-rider" class="space-y-4">
+
+      <div class="card-dark rounded-2xl p-4 space-y-2.5 border-emerald-600/40">
+        <label class="block text-xs font-bold text-emerald-400">ค้นหาตามเบอร์รถ (BIB) หรือชื่อนักแข่ง</label>
+        <div class="flex gap-2">
+          <input type="text" id="searchBibInput" oninput="searchRiderShirt()" placeholder="พิมพ์เลข BIB เช่น 1 หรือ 105..."
+            class="input-dark flex-1 rounded-xl px-4 py-3 text-lg font-extrabold tracking-wider" />
+          <button onclick="document.getElementById('searchBibInput').value=''; searchRiderShirt();"
+            class="px-4 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">ล้าง</button>
+        </div>
+        <p class="text-[11px] text-zinc-400">
+          • <span class="text-lime-400 font-semibold">รับฟรี:</span> รุ่นค่าสมัคร 500 บาท (รุ่น 1, 2, 3, 4, 13) |
+          <span class="text-amber-300 font-semibold">ซื้อเพิ่ม 100.-:</span> รุ่น 5–12
+        </p>
+      </div>
+
+      <!-- รายการผลค้นหานักแข่ง -->
+      <div id="riderShirtResults" class="space-y-3">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">กำลังโหลดข้อมูลนักแข่ง...</div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: ขายเสื้อหน้างาน บุคคลทั่วไป 250 บาท ==================== -->
+    <section id="tab-walkin" class="hidden space-y-4">
+      <div class="card-dark rounded-2xl p-4 space-y-4 border-amber-500/40">
+        <div class="border-b border-zinc-800 pb-2.5">
+          <span class="text-[10px] font-bold uppercase text-amber-400">GENERAL SALE</span>
+          <h2 class="text-lg font-extrabold italic text-white">ขายเสื้อหน้างาน (บุคคลทั่วไป ตัวละ 250.-)</h2>
+          <p class="text-xs text-zinc-400">ตัดสต๊อคเสื้อและบันทึกยอดขายเข้าตาราง Shirt_Logs อัตโนมัติ</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">เลือกไซส์เสื้อ *</label>
+            <select id="wiSize" class="input-dark w-full rounded-xl px-3.5 py-3 text-sm font-bold text-lime-400">
+              <option value="S">ไซส์ S (อก 36")</option>
+              <option value="M">ไซส์ M (อก 38")</option>
+              <option value="L" selected>ไซส์ L (อก 40")</option>
+              <option value="XL">ไซส์ XL (อก 42")</option>
+              <option value="2XL">ไซส์ 2XL (อก 44")</option>
+              <option value="3XL">ไซส์ 3XL (อก 46")</option>
+              <option value="4XL">ไซส์ 4XL (อก 48")</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">จำนวน (ตัว) *</label>
+            <input type="number" id="wiQty" min="1" max="50" value="1" oninput="updateWalkinTotal()"
+              class="input-dark w-full rounded-xl px-3.5 py-3 text-lg font-extrabold text-center" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">ชื่อผู้ซื้อ (ไม่บังคับ)</label>
+            <input type="text" id="wiBuyerName" placeholder="เช่น ผู้ติดตาม / กองเชียร์" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">วิธีชำระเงิน</label>
+            <select id="wiPayMethod" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm">
+              <option value="เงินสดหน้างาน (250.-)">💵 เงินสดหน้างาน</option>
+              <option value="โอนพร้อมเพย์หน้างาน (250.-)">📲 โอนพร้อมเพย์หน้างาน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-amber-950/30 border border-amber-500/40 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-zinc-300 block">ยอดชำระรวม (ตัวละ 250 บาท)</span>
+            <span class="text-[11px] text-amber-400">บุคคลทั่วไป / ไม่ใช่นักแข่ง</span>
+          </div>
+          <span id="wiTotalAmount" class="text-3xl font-black text-amber-300">250.-</span>
+        </div>
+
+        <button onclick="submitWalkinSale()" id="btnSubmitWalkinSale"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-extrabold text-base shadow-lg">
+          ✅ บันทึกขายเสื้อ 250.- & ตัดสต๊อค
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: เช็คสต๊อคเสื้อหลังบ้าน & ประวัติล่าสุด ==================== -->
+    <section id="tab-stock" class="hidden space-y-4">
+
+      <!-- ตารางสรุปสต๊อคแยกไซส์ -->
+      <div class="card-dark rounded-2xl p-4 space-y-3 border-emerald-600/40">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold italic text-white">สรุปสต๊อคเสื้อคงเหลือแยกตามไซส์</h2>
+            <p class="text-[11px] text-zinc-400">กรอกจำนวนเสื้อตั้งต้นด้านล่าง แล้วกดบันทึกสต๊อคได้เลย</p>
+          </div>
+          <button onclick="saveInitialStock()" id="btnSaveStock"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs shadow">
+            💾 บันทึกสต๊อคตั้งต้น
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-zinc-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-emerald-950 text-lime-400 font-bold">
+                <th class="py-2.5 px-2.5">ไซส์</th>
+                <th class="py-2.5 px-2 text-center">ตั้งต้น (ตัว)</th>
+                <th class="py-2.5 px-2 text-center">จ่ายแล้ว</th>
+                <th class="py-2.5 px-2 text-center text-amber-300">ค้างมารับ</th>
+                <th class="py-2.5 px-2.5 text-right">คงเหลือจริง</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-zinc-800/80 text-zinc-200">
+              <tr><td colspan="5" class="py-6 text-center text-zinc-500">กำลังโหลดสต๊อค...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- สรุปแยกตามประเภทการจ่าย -->
+        <div id="stockBreakdownSummary" class="grid grid-cols-3 gap-2 pt-1 text-center">
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-zinc-400 block">แจกฟรี (รุ่น 500.-)</span>
+            <span id="statFree500" class="text-lg font-black text-lime-400">0</span>
+          </div>
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-zinc-400 block">นักแข่งซื้อ 100.-</span>
+            <span id="statRider100" class="text-lg font-black text-emerald-400">0</span>
+          </div>
+          <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-zinc-400 block">ขายทั่วไป 250.-</span>
+            <span id="statWalkin250" class="text-lg font-black text-amber-300">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ประวัติการจ่ายเสื้อ 20 รายการล่าสุด -->
+      <div class="card-dark rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-extrabold italic text-white">ประวัติการจ่าย/ขายเสื้อล่าสุด</h3>
+        <div id="recentShirtLogsList" class="space-y-2">
+          <p class="text-xs text-zinc-500 text-center py-4">ยังไม่มีประวัติการจ่ายเสื้อ</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // ================== ตั้งค่าหลัก ==================
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
+    const SHIRT_PIN      = "1312";
+    // ================================================
+
+    const SIZES = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+    let allRiders = [];
+    let stockSummary = [];
+    let recentShirtLogs = [];
+
+    function checkPin() {
+      if (document.getElementById("pinInput").value.trim() === SHIRT_PIN) {
+        document.getElementById("pinGate").classList.add("hidden");
+        refreshAllData();
+      } else {
+        alert("รหัส PIN ไม่ถูกต้องครับ");
+      }
+    }
+
+    function switchTab(tab) {
+      ["rider", "walkin", "stock"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tabBtn-${t}`).className = t === tab
+          ? "py-2.5 px-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-xs"
+          : "py-2.5 px-1.5 rounded-lg text-zinc-400 hover:text-white font-bold text-xs";
+      });
+      if (tab === "stock") loadShirtDashboard();
+    }
+
+    async function refreshAllData() {
+      await Promise.all([loadRiders(), loadShirtDashboard()]);
+    }
+
+    async function loadRiders() {
+      const box = document.getElementById("riderShirtResults");
+      box.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังโหลดข้อมูลนักแข่ง...</div>`;
+      try {
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster`);
+        const data = await res.json();
+        allRiders = data.riders || [];
+        searchRiderShirt();
+      } catch (err) {
+        box.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-red-400">โหลดข้อมูลไม่สำเร็จ: ${err.message}</div>`;
+      }
+    }
+
+    function extractCleanSize(shirtText) {
+      const upper = String(shirtText || "").trim().toUpperCase();
+      return SIZES.find(sz => upper === sz || upper.startsWith(sz + " ")) || "";
+    }
+
+    function searchRiderShirt() {
+      const q = document.getElementById("searchBibInput").value.trim().toLowerCase();
+      const box = document.getElementById("riderShirtResults");
+
+      // ถ้ายังไม่พิมพ์ค้นหา ให้แสดง 15 คันแรก หรือคันที่ค้นเจอ
+      const filtered = q
+        ? allRiders.filter(r => String(r.bib) === q || String(r.bib).includes(q) || String(r.riderName).toLowerCase().includes(q))
+        : allRiders.slice(0, 15);
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ไม่พบนักแข่งที่ค้นหา</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(r => {
+        const isClaimed = String(r.shirtStatus || "").startsWith("รับแล้ว");
+        const cIds = String(r.classIds || "").split(",").map(s => Number(s.trim()));
+        const has500Class = cIds.some(id => [1, 2, 3, 4, 13].includes(id));
+        const bookedSize = extractCleanSize(r.shirtSize);
+        const hasPaid100 = !has500Class && bookedSize !== "";
+
+        // 1. กรณีรับเสื้อไปแล้ว -> ขึ้นแจ้งเตือนสีแดงชัดเจน และล็อกไม่ให้รับซ้ำ
+        if (isClaimed) {
+          return `
+            <div class="card-dark rounded-2xl p-4 border-2 border-red-600/80 bg-red-950/20 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-red-950 border border-red-500/60 flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] text-red-300 font-bold">BIB</span>
+                    <span class="text-lg font-black text-white leading-none">${r.bib}</span>
+                  </div>
+                  <div>
+                    <p class="text-base font-extrabold text-white">${r.riderName}</p>
+                    <p class="text-[11px] text-zinc-400">${r.classNames}</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-red-600 text-white font-black text-xs shrink-0">
+                  ⛔ รับไปแล้ว
+                </span>
+              </div>
+              <div class="bg-red-950/60 border border-red-700/50 rounded-xl px-3 py-2 text-xs text-red-200 font-semibold">
+                สถานะ: ${r.shirtStatus} (ไม่สามารถเบิกซ้ำได้)
+              </div>
+            </div>
+          `;
+        }
+
+        // 2. กรณีมีสิทธิ์รับฟรี (ลงรุ่น 500 บาท)
+        if (has500Class) {
+          const sizeOptions = SIZES.map(sz => `<option value="${sz}" ${sz === bookedSize ? "selected" : ""}>ไซส์ ${sz}</option>`).join("");
+          return `
+            <div class="card-dark rounded-2xl p-4 border-emerald-500/60 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-emerald-950 border border-emerald-500/60 flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] text-emerald-400 font-bold">BIB</span>
+                    <span class="text-lg font-black text-lime-400 leading-none">${r.bib}</span>
+                  </div>
+                  <div>
+                    <p class="text-base font-extrabold text-white">${r.riderName}</p>
+                    <p class="text-[11px] text-emerald-400">${r.classNames}</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-lime-400 text-emerald-950 font-black text-[11px] shrink-0">
+                  🎁 รับฟรี (รุ่น 500.-)
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <select id="sizeSelect-${r.bib}" class="input-dark rounded-xl px-3 py-2.5 text-sm font-bold text-lime-400">
+                  ${sizeOptions}
+                </select>
+                <button onclick="confirmRiderShirt(${r.bib}, 'FREE_500', 0)"
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-zinc-950 font-extrabold text-sm shadow">
+                  ✅ ยืนยันจ่ายเสื้อฟรี
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. กรณีนักแข่งรุ่น 5-12 ที่จ่ายเงินซื้อเสื้อเพิ่ม 100 บาทไว้แล้ว
+        if (hasPaid100) {
+          const sizeOptions = SIZES.map(sz => `<option value="${sz}" ${sz === bookedSize ? "selected" : ""}>ไซส์ ${sz}</option>`).join("");
+          return `
+            <div class="card-dark rounded-2xl p-4 border-amber-500/60 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-500/60 flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] text-amber-300 font-bold">BIB</span>
+                    <span class="text-lg font-black text-amber-300 leading-none">${r.bib}</span>
+                  </div>
+                  <div>
+                    <p class="text-base font-extrabold text-white">${r.riderName}</p>
+                    <p class="text-[11px] text-zinc-400">${r.classNames}</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950 font-black text-[11px] shrink-0">
+                  👕 จ่ายเพิ่ม 100.- แล้ว
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <select id="sizeSelect-${r.bib}" class="input-dark rounded-xl px-3 py-2.5 text-sm font-bold text-amber-300">
+                  ${sizeOptions}
+                </select>
+                <button onclick="confirmRiderShirt(${r.bib}, 'RIDER_100', 0)"
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-extrabold text-sm shadow">
+                  ✅ ยืนยันจ่ายเสื้อ (100.-)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 4. กรณีนักแข่งรุ่น 5-12 ที่ "ไม่ได้จองเสื้อไว้" (เปิดให้จ่าย 100.- หน้าโต๊ะเพื่อรับเสื้อได้)
+        const sizeOptions = SIZES.map(sz => `<option value="${sz}" ${sz === "L" ? "selected" : ""}>ไซส์ ${sz}</option>`).join("");
+        return `
+          <div class="card-dark rounded-2xl p-4 border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-700 flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[9px] text-zinc-400 font-bold">BIB</span>
+                  <span class="text-lg font-black text-zinc-300 leading-none">${r.bib}</span>
+                </div>
+                <div>
+                  <p class="text-base font-bold text-white">${r.riderName}</p>
+                  <p class="text-[11px] text-zinc-400">${r.classNames}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 font-bold text-[11px] shrink-0">
+                ไม่ได้จองเสื้อไว้
+              </span>
+            </div>
+
+            <div class="bg-[#161b18] rounded-xl p-2.5 flex items-center gap-2">
+              <select id="sizeSelect-${r.bib}" class="input-dark rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+                ${sizeOptions}
+              </select>
+              <button onclick="confirmRiderShirt(${r.bib}, 'RIDER_100', 100)"
+                class="flex-1 py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs">
+                💵 เก็บเพิ่ม 100.- & จ่ายเสื้อ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function confirmRiderShirt(bib, distType, extraAmount) {
+      const sizeEl = document.getElementById(`sizeSelect-${bib}`);
+      const size = sizeEl ? sizeEl.value : "";
+      if (!size) return alert("กรุณาเลือกไซส์เสื้อครับ");
+
+      const msg = extraAmount > 0
+        ? `ยืนยันเก็บเงินเพิ่ม 100 บาท และจ่ายเสื้อ BIB ${bib} (ไซส์ ${size}) ใช่ไหมครับ?`
+        : `ยืนยันจ่ายเสื้อให้ BIB ${bib} (ไซส์ ${size}) ใช่ไหมครับ?`;
+      if (!confirm(msg)) return;
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "distributeShirt",
+            distType: distType,
+            bib: bib,
+            size: size,
+            qty: 1,
+            amount: extraAmount,
+            paymentMethod: extraAmount > 0 ? "เก็บเพิ่ม 100.- หน้าโต๊ะเสื้อ" : "ชำระพร้อมค่าสมัครแล้ว"
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "already_claimed") {
+          alert(`⛔ แจ้งเตือนรับซ้ำ!\n${result.message}`);
+          refreshAllData();
+        } else if (result.status === "success") {
+          alert(`✅ ${result.message}`);
+          refreshAllData();
+        } else {
+          alert("ผิดพลาด: " + result.message);
+        }
+      } catch (err) {
+        alert("เชื่อมต่อไม่ได้: " + err.message);
+      }
+    }
+
+    // ==================== WALK-IN 250.- ====================
+    function updateWalkinTotal() {
+      const qty = Math.max(1, Number(document.getElementById("wiQty").value) || 1);
+      document.getElementById("wiTotalAmount").textContent = `${(qty * 250).toLocaleString()}.-`;
+    }
+
+    async function submitWalkinSale() {
+      const size = document.getElementById("wiSize").value;
+      const qty  = Math.max(1, Number(document.getElementById("wiQty").value) || 1);
+      const amount = qty * 250;
+      const buyer = document.getElementById("wiBuyerName").value.trim();
+      const payMethod = document.getElementById("wiPayMethod").value;
+
+      if (!confirm(`ยืนยันขายเสื้อบุคคลทั่วไป ไซส์ ${size} จำนวน ${qty} ตัว (รวม ${amount} บาท)?`)) return;
+
+      const btn = document.getElementById("btnSubmitWalkinSale");
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังบันทึกยอดขาย...";
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "distributeShirt",
+            distType: "WALKIN_250",
+            size: size,
+            qty: qty,
+            amount: amount,
+            recipientName: buyer || "บุคคลทั่วไปหน้างาน",
+            paymentMethod: payMethod
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          alert(`🎉 ${result.message}`);
+          document.getElementById("wiQty").value = 1;
+          document.getElementById("wiBuyerName").value = "";
+          updateWalkinTotal();
+          loadShirtDashboard();
+        } else {
+          alert("ผิดพลาด: " + result.message);
+        }
+      } catch (err) {
+        alert("เชื่อมต่อไม่ได้: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ บันทึกขายเสื้อ 250.- & ตัดสต๊อค";
+      }
+    }
+
+    // ==================== STOCK DASHBOARD ====================
+    async function loadShirtDashboard() {
+      try {
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=getShirtDashboard`);
+        const data = await res.json();
+        stockSummary = data.stockSummary || [];
+        recentShirtLogs = data.recentShirtLogs || [];
+        renderStockTable();
+        renderRecentShirtLogs();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderStockTable() {
+      const tbody = document.getElementById("stockTableBody");
+      let sumFree = 0, sumR100 = 0, sumW250 = 0;
+
+      tbody.innerHTML = stockSummary.map(item => {
+        sumFree += item.free500;
+        sumR100 += item.rider100;
+        sumW250 += item.walkin250;
+
+        const remColor = item.remaining <= 0 ? "text-red-400" : item.remaining <= 5 ? "text-amber-300" : "text-lime-400";
+        return `
+          <tr>
+            <td class="py-2.5 px-2.5 font-black text-white">${item.size}</td>
+            <td class="py-2 px-2 text-center">
+              <input type="number" id="initStock-${item.size}" value="${item.initial}" min="0"
+                class="w-16 rounded-lg bg-[#161b18] border border-zinc-700 px-2 py-1 text-center font-bold text-white" />
+            </td>
+            <td class="py-2.5 px-2 text-center font-bold text-zinc-300">${item.distributed}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-amber-300">${item.pendingBooked}</td>
+            <td class="py-2.5 px-2.5 text-right font-black text-sm ${remColor}">${item.remaining}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("statFree500").textContent = sumFree;
+      document.getElementById("statRider100").textContent = sumR100;
+      document.getElementById("statWalkin250").textContent = sumW250;
+    }
+
+    async function saveInitialStock() {
+      const stockObj = {};
+      SIZES.forEach(sz => {
+        const el = document.getElementById(`initStock-${sz}`);
+        stockObj[sz] = el ? Math.max(0, Number(el.value) || 0) : 0;
+      });
+
+      const btn = document.getElementById("btnSaveStock");
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังบันทึก...";
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateShirtStock", stock: stockObj })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          alert("✅ บันทึกจำนวนสต๊อคเสื้อตั้งต้นเรียบร้อย!");
+          loadShirtDashboard();
+        }
+      } catch (err) {
+        alert("บันทึกสต๊อคไม่สำเร็จ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 บันทึกสต๊อคตั้งต้น";
+      }
+    }
+
+    function renderRecentShirtLogs() {
+      const listEl = document.getElementById("recentShirtLogsList");
+      if (recentShirtLogs.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">ยังไม่มีประวัติการจ่ายเสื้อ</p>`;
+        return;
+      }
+
+      listEl.innerHTML = recentShirtLogs.map(log => `
+        <div class="bg-[#161b18] border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-emerald-950 text-lime-400 font-black">ไซส์ ${log.size} (${log.qty} ตัว)</span>
+              <span class="text-zinc-400 font-mono text-[11px]">${log.time}</span>
+            </div>
+            <p class="font-bold text-white truncate mt-1">${log.bib !== "-" ? `BIB ${log.bib} • ` : ""}${log.name}</p>
+            <p class="text-[11px] text-zinc-400">${log.type}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-extrabold text-amber-300">${Number(log.amount) > 0 ? log.amount + ".-" : "ฟรี"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
