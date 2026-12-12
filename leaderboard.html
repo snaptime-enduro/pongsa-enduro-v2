@@ -153,8 +153,8 @@
           class="input-dark w-full rounded-xl px-3.5 py-3 text-sm font-extrabold text-lime-400">
         </select>
 
-        <p class="text-[11px] text-zinc-400">
-          * แตะที่ชื่อนักแข่งเพื่อดู <strong>สลิปเวลาทั้ง 6 จุด</strong> และสั่งปริ้นสลิป
+        <p id="classRuleHint" class="text-[11px] text-zinc-400">
+          - แตะที่ชื่อนักแข่งเพื่อดู <strong>สลิปเวลาทั้ง 6 จุด</strong> และสั่งปริ้นสลิป
         </p>
       </div>
 
@@ -169,7 +169,7 @@
         <div>
           <span class="text-[10px] font-black uppercase text-lime-400">OVERALL STANDINGS</span>
           <h2 class="text-base font-extrabold italic text-white">ตารางเวลารวมทุกรุ่นในสนาม</h2>
-          <p class="text-[11px] text-zinc-400">เรียงตามเวลาวิ่งสุทธิ (ผ่านครบ 6 จุดตรวจ)</p>
+          <p class="text-[11px] text-zinc-400">เรียงตามเวลาวิ่งสุทธิ (ผ่านครบเกณฑ์จุดตรวจ)</p>
         </div>
         <div class="text-right bg-emerald-950/80 border border-emerald-600/40 px-3 py-1.5 rounded-xl">
           <span class="block text-[9px] text-emerald-400 font-bold">นักแข่งรวม</span>
@@ -253,7 +253,7 @@
           <!-- ท้ายสลิป -->
           <div class="text-center space-y-0.5 pt-1">
             <div class="text-[11px] font-black tracking-wider text-black">* UNOFFICIAL RESULT *</div>
-            <div class="text-[10px] text-slate-700">ตรวจสอบผ่าน 6 จุดตรวจ (START, PC1–PC4, FINISH)</div>
+            <div id="slipFooterRuleNote" class="text-[10px] text-slate-700">ตรวจสอบผ่าน 6 จุดตรวจ (START, PC1–PC4, FINISH)</div>
           </div>
         </div>
 
@@ -280,6 +280,14 @@
   </main>
 
   <script>
+    // ================== ตั้งค่ากติการุ่นเลดี้ (รุ่นที่ 9) ==================
+    // เลือกเปลี่ยนค่าได้ 3 แบบตามข้อสรุปหน้างาน:
+    // "COUNT_3"    = เก็บครบ 3 PC ใดก็ได้ + START + FINISH
+    // "PC1_TO_PC3" = บังคับเฉพาะ PC1, PC2, PC3 + START + FINISH
+    // "ALL_4"      = ขี่ครบทั้ง 4 PC เหมือนรุ่นปกติ
+    const LADY_RULE = "COUNT_3";
+    // ===================================================================
+
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
 
     const RACE_CLASSES = [
@@ -306,6 +314,83 @@
       populateClassDropdown();
       loadAllTimingData();
     });
+
+    /**
+     * ประเมินสถานะจบการแข่งขันและจุดตรวจที่ขาด แยกตามรุ่น (classId)
+     * หาก classId === null จะประเมินสำหรับตารางรวม Overall
+     */
+    function evaluateRiderStatus(r, classId = null) {
+      const cps = r.checkpoints || {};
+      const hasStart = Boolean(cps.START);
+      const hasFinish = Boolean(cps.FINISH);
+      const allPcs = ["PC1", "PC2", "PC3", "PC4"];
+      const scannedPcs = allPcs.filter(pc => Boolean(cps[pc]));
+
+      // กรณีประเมินรุ่น 9 (เลดี้) หรือนักแข่งที่ลงเฉพาะรุ่น 9 ในตาราง Overall
+      const isLadyContext = (classId === 9) ||
+        (classId === null && Array.isArray(r.classIds) && r.classIds.length === 1 && r.classIds[0] === 9);
+
+      if (isLadyContext && LADY_RULE !== "ALL_4") {
+        if (LADY_RULE === "COUNT_3") {
+          const missing = [];
+          if (!hasStart) missing.push("START");
+          if (scannedPcs.length < 3) {
+            missing.push(`PC อีก ${3 - scannedPcs.length} จุด`);
+          }
+          if (!hasFinish) missing.push("FINISH");
+          return {
+            isComplete: hasStart && hasFinish && scannedPcs.length >= 3,
+            missingCps: missing,
+            ruleLabel: "เกณฑ์รุ่นเลดี้ (ครบ 3 PC + START/FINISH)"
+          };
+        }
+
+        if (LADY_RULE === "PC1_TO_PC3") {
+          const req = ["START", "PC1", "PC2", "PC3", "FINISH"];
+          const missing = req.filter(k => !cps[k]);
+          return {
+            isComplete: missing.length === 0,
+            missingCps: missing,
+            ruleLabel: "เกณฑ์รุ่นเลดี้ (START, PC1–PC3, FINISH)"
+          };
+        }
+      }
+
+      // เกณฑ์ปกติสำหรับรุ่นอื่นๆ (1-8 และ 10-13) บังคับครบ 6 จุด
+      const reqAll = ["START", "PC1", "PC2", "PC3", "PC4", "FINISH"];
+      const missingAll = reqAll.filter(k => !cps[k]);
+      return {
+        isComplete: missingAll.length === 0,
+        missingCps: missingAll,
+        ruleLabel: "ตรวจสอบผ่าน 6 จุดตรวจ (START, PC1–PC4, FINISH)"
+      };
+    }
+
+    /**
+     * จัดเรียงลำดับนักแข่ง: คนที่ผ่านเกณฑ์ (isComplete) ขึ้นก่อนเรียงตามเวลาสุทธิน้อยไปมาก ตามด้วย DNF
+     */
+    function sortStandingsForContext(riders, classId = null) {
+      return riders
+        .map(r => {
+          const evalRes = evaluateRiderStatus(r, classId);
+          return {
+            ...r,
+            ctxComplete: evalRes.isComplete,
+            ctxMissingCps: evalRes.missingCps
+          };
+        })
+        .sort((a, b) => {
+          if (a.ctxComplete !== b.ctxComplete) {
+            return a.ctxComplete ? -1 : 1;
+          }
+          if (a.ctxComplete && b.ctxComplete) {
+            const timeA = Number(a.netMs) || Number.MAX_SAFE_INTEGER;
+            const timeB = Number(b.netMs) || Number.MAX_SAFE_INTEGER;
+            return timeA - timeB;
+          }
+          return Number(a.bib) - Number(b.bib);
+        });
+    }
 
     function populateClassDropdown() {
       const sel = document.getElementById("classSelect");
@@ -376,23 +461,34 @@
     function renderClassStandings() {
       const classId = Number(document.getElementById("classSelect").value);
       const container = document.getElementById("classStandingsContainer");
+      const ruleHint = document.getElementById("classRuleHint");
+
+      if (classId === 9 && LADY_RULE !== "ALL_4") {
+        const ladyDesc = LADY_RULE === "COUNT_3"
+          ? "เกณฑ์รุ่นเลดี้: ผ่าน START + เก็บครบ 3 PC ใดก็ได้ + FINISH"
+          : "เกณฑ์รุ่นเลดี้: ผ่าน START + PC1, PC2, PC3 + FINISH";
+        ruleHint.innerHTML = `<span class="text-lime-400 font-bold">★ ${ladyDesc}</span> • แตะชื่อเพื่อดูสลิปเวลา`;
+      } else {
+        ruleHint.innerHTML = `- แตะที่ชื่อนักแข่งเพื่อดู <strong>สลิปเวลาทั้ง 6 จุด</strong> และสั่งปริ้นสลิป`;
+      }
 
       const totalRegisteredInClass = allRoster.filter(r =>
         String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(classId)
       ).length;
       document.getElementById("classCountBadge").textContent = `สมัครทั้งหมด ${totalRegisteredInClass} คัน`;
 
-      const classRiders = standingsList.filter(r => Array.isArray(r.classIds) && r.classIds.includes(classId));
+      const rawClassRiders = standingsList.filter(r => Array.isArray(r.classIds) && r.classIds.includes(classId));
+      const sortedClassRiders = sortStandingsForContext(rawClassRiders, classId);
 
-      if (classRiders.length === 0) {
+      if (sortedClassRiders.length === 0) {
         container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการปล่อยตัวในรุ่นนี้</div>`;
         return;
       }
 
       let rankCounter = 0;
-      container.innerHTML = classRiders.map(r => {
-        if (r.isComplete) rankCounter++;
-        return buildStandingCardHtml(r, r.isComplete ? rankCounter : null, totalRegisteredInClass);
+      container.innerHTML = sortedClassRiders.map(r => {
+        if (r.ctxComplete) rankCounter++;
+        return buildStandingCardHtml(r, r.ctxComplete ? rankCounter : null, totalRegisteredInClass);
       }).join("");
     }
 
@@ -400,19 +496,25 @@
       const container = document.getElementById("overallStandingsContainer");
       const totalAll = allRoster.length;
 
-      if (standingsList.length === 0) {
+      const sortedOverall = sortStandingsForContext(standingsList, null);
+
+      if (sortedOverall.length === 0) {
         container.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-500">ยังไม่มีข้อมูลการปล่อยตัวในสนาม</div>`;
         return;
       }
 
       let rankCounter = 0;
-      container.innerHTML = standingsList.map(r => {
-        if (r.isComplete) rankCounter++;
-        return buildStandingCardHtml(r, r.isComplete ? rankCounter : null, totalAll, true);
+      container.innerHTML = sortedOverall.map(r => {
+        if (r.ctxComplete) rankCounter++;
+        return buildStandingCardHtml(r, r.ctxComplete ? rankCounter : null, totalAll, true);
       }).join("");
     }
 
     function buildStandingCardHtml(r, rankNum, totalInGroup, showClassNames = false) {
+      const isComplete = r.ctxComplete;
+      const missingCps = r.ctxMissingCps || [];
+      const displayTime = (isComplete && r.netMs) ? formatFullClockNet(r.netMs) : (r.netFormatted || "-");
+
       const rankBadge = rankNum !== null
         ? (rankNum === 1
             ? `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-300 to-yellow-500 text-zinc-950 font-black text-lg flex items-center justify-center shrink-0 shadow">1</div>`
@@ -428,7 +530,7 @@
       return `
         <div onclick="openRiderSlip(${r.bib}, true)"
           class="card-dark rounded-2xl p-3.5 flex items-center justify-between gap-2.5 cursor-pointer hover:border-emerald-500/60 active:scale-[0.99] transition ${
-            r.isComplete ? "border-zinc-800" : "border-red-900/50 opacity-80"
+            isComplete ? "border-zinc-800" : "border-red-900/50 opacity-80"
           }">
           <div class="flex items-center gap-3 min-w-0">
             ${rankBadge}
@@ -441,13 +543,13 @@
                 ${[r.teamName, r.bikeModel].filter(Boolean).join(" • ") || "อิสระ"}
               </p>
               ${showClassNames ? `<p class="text-[10px] text-emerald-400/90 truncate mt-0.5">${r.classNames}</p>` : ""}
-              ${!r.isComplete ? `<p class="text-[10px] text-red-400 font-semibold mt-0.5">⚠️ ขาดจุด: ${r.missingCps.join(", ")}</p>` : ""}
+              ${!isComplete ? `<p class="text-[10px] text-red-400 font-semibold mt-0.5">⚠️ ขาดจุด: ${missingCps.join(", ")}</p>` : ""}
             </div>
           </div>
 
           <div class="text-right shrink-0">
-            <div class="font-mono-num text-base font-black ${r.isComplete ? "text-lime-400" : "text-zinc-500"}">
-              ${r.netFormatted}
+            <div class="font-mono-num text-base font-black ${isComplete ? "text-lime-400" : "text-zinc-500"}">
+              ${displayTime}
             </div>
             <div class="text-[10px] font-bold text-zinc-400">${rankSubText} • ดูสลิป ›</div>
           </div>
@@ -539,13 +641,31 @@
       document.getElementById("slipRiderName").textContent = riderName;
       document.getElementById("slipBikeTeam").textContent = bikeTeam;
 
-      const isComplete = standingInfo ? standingInfo.isComplete : false;
-      const netMs = standingInfo ? standingInfo.netMs : null;
+      // ตรวจสอบว่านักแข่งผ่านเกณฑ์อย่างน้อย 1 รุ่นที่ลงสมัครหรือไม่
+      let passedAnyClass = false;
+      let primaryEval = standingInfo ? evaluateRiderStatus(standingInfo, null) : { isComplete: false, missingCps: [], ruleLabel: "" };
 
+      if (standingInfo && classIds.length > 0) {
+        for (const cId of classIds) {
+          const ev = evaluateRiderStatus(standingInfo, cId);
+          if (ev.isComplete) {
+            passedAnyClass = true;
+            primaryEval = ev;
+            break;
+          }
+        }
+      } else if (standingInfo) {
+        passedAnyClass = primaryEval.isComplete;
+      }
+
+      const netMs = standingInfo ? standingInfo.netMs : null;
       const netEl = document.getElementById("slipNetResult");
       const noteEl = document.getElementById("slipStatusNote");
+      const footerNoteEl = document.getElementById("slipFooterRuleNote");
 
-      if (isComplete && netMs) {
+      footerNoteEl.textContent = primaryEval.ruleLabel || "ตรวจสอบผ่าน 6 จุดตรวจ (START, PC1–PC4, FINISH)";
+
+      if (passedAnyClass && netMs) {
         netEl.textContent = formatFullClockNet(netMs);
         netEl.className = "font-mono-num text-3xl font-black text-black tracking-tight pt-0.5";
         noteEl.classList.add("hidden");
@@ -556,7 +676,7 @@
       } else {
         netEl.textContent = standingInfo.netFormatted !== "-" ? standingInfo.netFormatted : "DNF";
         netEl.className = "font-mono-num text-2xl font-black text-red-600 pt-0.5";
-        noteEl.textContent = `⚠️ ไม่ครบจุดตรวจ (ขาด: ${standingInfo.missingCps.join(", ")})`;
+        noteEl.textContent = `⚠️ ไม่ครบจุดตรวจ (ขาด: ${primaryEval.missingCps.join(", ")})`;
         noteEl.classList.remove("hidden");
       }
 
@@ -583,8 +703,9 @@
         `;
       }).join("");
 
-      const completeOverall = standingsList.filter(s => s.isComplete);
-      const overallRankIdx = completeOverall.findIndex(s => Number(s.bib) === targetBib);
+      // อันดับ Overall
+      const sortedOverall = sortStandingsForContext(standingsList, null).filter(s => s.ctxComplete);
+      const overallRankIdx = sortedOverall.findIndex(s => Number(s.bib) === targetBib);
       const overallRankStr = overallRankIdx !== -1
         ? `# ${overallRankIdx + 1} / ${allRoster.length}`
         : `DNF / ${allRoster.length}`;
@@ -596,6 +717,7 @@
         </div>
       `;
 
+      // อันดับแยกตามแต่ละรุ่นที่ลงสมัคร
       classIds.forEach(cId => {
         const clsObj = RACE_CLASSES.find(c => c.id === cId);
         const clsName = clsObj ? `รุ่น ${clsObj.name}` : `รุ่นที่ ${cId}`;
@@ -604,7 +726,8 @@
           String(r.classIds || "").split(",").map(s => Number(s.trim())).includes(cId)
         ).length;
 
-        const completeInClass = standingsList.filter(s => s.isComplete && s.classIds.includes(cId));
+        const rawInClass = standingsList.filter(s => Array.isArray(s.classIds) && s.classIds.includes(cId));
+        const completeInClass = sortStandingsForContext(rawInClass, cId).filter(s => s.ctxComplete);
         const rankIdx = completeInClass.findIndex(s => Number(s.bib) === targetBib);
         const rankStr = rankIdx !== -1
           ? `# ${rankIdx + 1} / ${totalInClass}`
