@@ -309,8 +309,8 @@
             <div id="bankDetailSection" class="space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <p class="text-xs text-zinc-400">กรุงไทย • นายสมศักดิ์ จิตร์อ่อน</p>
-                  <p class="text-lg font-extrabold tracking-wider text-white mt-0.5">0902853098</p>
+                  <p class="text-xs text-zinc-400">พร้อมเพย์ • น.ส. สุริยาพร แก้วเจริญ</p>
+                  <p class="text-lg font-extrabold tracking-wider text-white mt-0.5">1580300075310</p>
                 </div>
                 <button type="button" onclick="copyAccountNumber()" id="copyAccBtn"
                   class="px-3.5 py-2 rounded-xl bg-[#1a221e] border border-zinc-700 hover:border-emerald-500 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition">
@@ -747,7 +747,7 @@
   <script>
     // ================== ตั้งค่าหลัก ==================
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
-    const PROMPTPAY_ID = "0902853098"; // นายสมศักดิ์ จิตร์อ่อน (ธนาคารกรุงไทย)
+    const PROMPTPAY_ID = "1580300075310"; // น.ส. สุริยาพร แก้วเจริญ
     const OPEN_TIME_ISO = "2026-11-28T18:00:00+07:00";
     const BYPASS_COUNTDOWN = true;
     // ================================================
@@ -1047,7 +1047,7 @@
     }
 
     function copyAccountNumber() {
-      navigator.clipboard.writeText("0902853098");
+      navigator.clipboard.writeText("1580300075310");
       const btn = document.getElementById("copyAccBtn");
       btn.innerHTML = `<span class="text-lime-400">✓ คัดลอกแล้ว</span>`;
       setTimeout(() => { btn.innerHTML = `<span>📋 คัดลอก</span>`; }, 2000);
