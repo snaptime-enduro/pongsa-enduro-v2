@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Safety & Checkpoint Monitor | มิตติ้งโป่งสาเอ็นดูโร่ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090b0a;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-dark {
+      background-color: #121614;
+      border: 1px solid #1f2923;
+    }
+    .input-dark {
+      background-color: #161b18;
+      border: 1px solid #26332c;
+      color: #ffffff;
+    }
+    .input-dark:focus {
+      border-color: #22c55e;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-16">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#090b0a]/95 backdrop-blur-md border-b border-emerald-900/70 px-3 pt-3 pb-3">
+    <div class="max-w-3xl mx-auto space-y-2.5">
+      <div class="bg-gradient-to-r from-emerald-950/90 to-[#111915] border border-emerald-600/50 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-black bg-amber-400 text-zinc-950 px-2 py-0.5 rounded tracking-wider uppercase">SAFETY MONITOR</span>
+            <span id="lastUpdatedBadge" class="text-[11px] text-emerald-400 font-semibold">กำลังเชื่อมต่อ...</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-extrabold italic text-white leading-tight mt-0.5">
+            เช็กนักแข่งตกค้างแต่ละ PC • มิตติ้งโป่งสาเอ็นดูโร่ V2
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAutoRefresh()" id="btnAutoRefresh"
+            class="px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-600/60 text-lime-400 font-bold text-xs transition">
+            ⏱️ Auto: เปิด (20s)
+          </button>
+          <button onclick="loadMonitorData()" id="btnRefresh"
+            class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow transition">
+            🔄 รีเฟรช
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบควบคุม: ตั้งเวลาแจ้งเตือน & ค้นหา BIB -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <div class="sm:col-span-5 flex items-center gap-2 card-dark rounded-xl px-3 py-2">
+          <span class="text-xs text-zinc-400 shrink-0">⚠️ เตือนค้างเกิน:</span>
+          <select id="overdueThresholdSelect" onchange="renderDashboard()"
+            class="bg-transparent text-xs font-extrabold text-amber-400 w-full outline-none">
+            <option value="20" class="bg-zinc-900">20 นาที</option>
+            <option value="30" class="bg-zinc-900">30 นาที</option>
+            <option value="45" selected class="bg-zinc-900">45 นาที (แนะนำ)</option>
+            <option value="60" class="bg-zinc-900">60 นาที</option>
+            <option value="90" class="bg-zinc-900">90 นาที</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-7 flex items-center gap-2 card-dark rounded-xl px-3 py-2">
+          <span class="text-xs text-zinc-400 shrink-0">🔍 ค้นหา:</span>
+          <input type="text" id="searchInput" oninput="renderDashboard()"
+            placeholder="พิมพ์เลข BIB หรือชื่อนักแข่ง..."
+            class="bg-transparent text-xs font-bold text-white w-full outline-none" />
+          <button onclick="document.getElementById('searchInput').value=''; renderDashboard();"
+            class="text-[11px] text-zinc-400 hover:text-white px-1.5">ล้าง</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl w-full mx-auto px-3 pt-4 space-y-5 flex-1">
+
+    <!-- 1. สรุปภาพรวมการปล่อยตัวและผ่านแต่ละจุด (Checkpoint Funnel) -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">📊 สรุปยอดผ่านแต่ละจุดตรวจ (ทั้งหมด <span id="statTotalReg">0</span> คัน)</h2>
+        <span class="text-[11px] text-zinc-400">ยังไม่ปล่อยตัว: <strong id="statNotStarted" class="text-white">0</strong> คัน</span>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div class="card-dark rounded-xl p-2.5 text-center border-emerald-700/40">
+          <div class="text-[10px] font-bold text-zinc-400">ปล่อยตัว (START)</div>
+          <div id="statStart" class="font-mono-num text-xl font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="card-dark rounded-xl p-2.5 text-center border-emerald-700/40">
+          <div class="text-[10px] font-bold text-zinc-400">ผ่าน PC 1</div>
+          <div id="statPc1" class="font-mono-num text-xl font-black text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="card-dark rounded-xl p-2.5 text-center border-emerald-700/40">
+          <div class="text-[10px] font-bold text-zinc-400">ผ่าน PC 2</div>
+          <div id="statPc2" class="font-mono-num text-xl font-black text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="card-dark rounded-xl p-2.5 text-center border-emerald-700/40">
+          <div class="text-[10px] font-bold text-zinc-400">ผ่าน PC 3</div>
+          <div id="statPc3" class="font-mono-num text-xl font-black text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="card-dark rounded-xl p-2.5 text-center border-emerald-700/40">
+          <div class="text-[10px] font-bold text-zinc-400">ผ่าน PC 4</div>
+          <div id="statPc4" class="font-mono-num text-xl font-black text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="card-dark rounded-xl p-2.5 text-center border-lime-500/50 bg-emerald-950/30">
+          <div class="text-[10px] font-bold text-lime-300">เส้นชัย (FINISH)</div>
+          <div id="statFinish" class="font-mono-num text-xl font-black text-lime-400 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- แถบสรุปสถานะในสนามตอนนี้ -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <div class="bg-amber-950/30 border border-amber-600/40 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300">🏍️ อยู่ในเส้นทาง</span>
+          <span id="statInTrack" class="font-mono-num text-lg font-black text-amber-400">0</span>
+        </div>
+        <div class="bg-red-950/40 border border-red-600/50 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-red-300">🚨 ค้างนานผิดปกติ</span>
+          <span id="statOverdue" class="font-mono-num text-lg font-black text-red-400">0</span>
+        </div>
+        <div class="bg-emerald-950/30 border border-emerald-600/40 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300">🏁 จบการแข่งขัน</span>
+          <span id="statFinishedTotal" class="font-mono-num text-lg font-black text-lime-400">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. แถบเลือกดูตามช่วงเส้นทาง (Segment Filter Tabs) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">📍 ตำแหน่งนักแข่งที่กำลังอยู่ในเส้นทาง (แยกตามช่วง PC)</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="segmentTabsContainer">
+        <!-- Render via JS -->
+      </div>
+
+      <!-- รายการนักแข่งที่ตกค้างในแต่ละช่วง -->
+      <div id="segmentsListContainer" class="space-y-4">
+        <div class="card-dark rounded-2xl p-8 text-center text-xs text-zinc-400">⏳ กำลังโหลดข้อมูลพิกัดนักแข่ง...</div>
+      </div>
+    </section>
+
+    <!-- 3. กลุ่มสแกนข้ามจุด (Skipped Scan Alert) -->
+    <section id="skippedSection" class="hidden space-y-2.5 pt-2">
+      <div class="bg-purple-950/30 border border-purple-500/40 rounded-2xl p-3.5">
+        <h3 class="text-xs font-extrabold text-purple-300">⚠️ กลุ่มพบข้อมูลสแกนข้ามจุด (อาจสแกนไม่ติดบาง PC)</h3>
+        <p class="text-[11px] text-zinc-400 mt-0.5">นักแข่งกลุ่มนี้ผ่านจุดถัดไปแล้ว แต่ไม่มีเวลาในจุดก่อนหน้า (ไม่ได้หลงป่า แต่ควรเช็กสมุดจดหน้าจุดตรวจ)</p>
+        <div id="skippedListContainer" class="space-y-2 mt-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz63IK5ka7cNPnS_gP2y_Na2C2FELLnfB5LHwmcOC5zNSNLGfdFfZ_k2S1SuFqXLNs/exec";
+
+    const SEGMENTS = [
+      { id: "ALL_ACTIVE", title: "ทั้งหมดที่อยู่ในป่า", short: "อยู่ในป่าทั้งหมด" },
+      { id: "START_PC1",  title: "ช่วง 1: ปล่อยตัว (START) → รอเข้า PC 1", short: "START → PC1" },
+      { id: "PC1_PC2",    title: "ช่วง 2: ผ่าน PC 1 → รอเข้า PC 2", short: "PC1 → PC2" },
+      { id: "PC2_PC3",    title: "ช่วง 3: ผ่าน PC 2 → รอเข้า PC 3", short: "PC2 → PC3" },
+      { id: "PC3_PC4",    title: "ช่วง 4: ผ่าน PC 3 → รอเข้า PC 4", short: "PC3 → PC4" },
+      { id: "PC4_FINISH", title: "ช่วง 5: ผ่าน PC 4 → รอเข้าเส้นชัย (FINISH)", short: "PC4 → FINISH" }
+    ];
+
+    let allRoster = [];
+    let standingsList = [];
+    let selectedSegment = "ALL_ACTIVE";
+    let autoRefreshEnabled = true;
+    let refreshTimer = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadMonitorData();
+      startAutoRefreshLoop();
+    });
+
+    function startAutoRefreshLoop() {
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => {
+        if (autoRefreshEnabled) {
+          loadMonitorData(true);
+        }
+      }, 20000);
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const btn = document.getElementById("btnAutoRefresh");
+      if (autoRefreshEnabled) {
+        btn.textContent = "⏱️ Auto: เปิด (20s)";
+        btn.className = "px-3 py-2 rounded-xl bg-emerald-950 border border-emerald-600/60 text-lime-400 font-bold text-xs transition";
+      } else {
+        btn.textContent = "⏸️ Auto: ปิดอยู่";
+        btn.className = "px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-400 font-bold text-xs transition";
+      }
+    }
+
+    async function loadMonitorData(isSilent = false) {
+      const btn = document.getElementById("btnRefresh");
+      if (!isSilent) {
+        btn.disabled = true;
+        btn.textContent = "⏳ โหลด...";
+      }
+
+      try {
+        const [rosterRes, lbRes] = await Promise.all([
+          fetch(`${GAS_WEBAPP_URL}?action=getRoster`),
+          fetch(`${GAS_WEBAPP_URL}?action=getLeaderboard`)
+        ]);
+        const rosterData = await rosterRes.json();
+        const lbData = await lbRes.json();
+
+        allRoster = rosterData.riders || [];
+        standingsList = lbData.standings || [];
+
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        document.getElementById("lastUpdatedBadge").textContent = `อัปเดตล่าสุด ${nowStr}`;
+
+        renderDashboard();
+      } catch (err) {
+        if (!isSilent) {
+          alert("ดึงข้อมูลไม่สำเร็จ กรุณากดรีเฟรชอีกครั้ง: " + err.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 รีเฟรช";
+      }
+    }
+
+    function formatClock(log) {
+      if (!log) return "-";
+      if (log.ms && !isNaN(Number(log.ms))) {
+        return new Date(Number(log.ms)).toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Bangkok",
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+      const match = String(log.str || "").match(/(\d{2}:\d{2}:\d{2})/);
+      return match ? match[1] : String(log.str || "-");
+    }
+
+    function formatDurationMinutes(msDiff) {
+      if (!msDiff || msDiff < 0) return "0 นาที";
+      const totalMins = Math.floor(msDiff / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs > 0) return `${hrs} ชม. ${mins} นาที`;
+      return `${mins} นาที`;
+    }
+
+    /**
+     * วิเคราะห์สถานะและตำแหน่งล่าสุดของนักแข่งแต่ละคัน
+     */
+    function analyzeRiders() {
+      const nowMs = Date.now();
+      const standingMap = new Map();
+      standingsList.forEach(s => standingMap.set(Number(s.bib), s));
+
+      let countStart = 0, countPc1 = 0, countPc2 = 0, countPc3 = 0, countPc4 = 0, countFinish = 0;
+      let notStartedList = [];
+      let activeRiders = [];
+      let finishedRiders = [];
+      let skippedScanRiders = [];
+
+      // รวมรายชื่อจาก Roster เป็นหลัก (เผื่อมี BIB ที่สแกนเข้ามาแต่ไม่อยู่ใน Roster ให้ดึงมาด้วย)
+      const allBibs = new Set([
+        ...allRoster.map(r => Number(r.bib)),
+        ...standingsList.map(s => Number(s.bib))
+      ]);
+
+      allBibs.forEach(bib => {
+        if (!bib) return;
+        const rInfo = allRoster.find(r => Number(r.bib) === bib) || {};
+        const sInfo = standingMap.get(bib) || {};
+        const cps = sInfo.checkpoints || {};
+
+        const riderName = rInfo.riderName || sInfo.riderName || `ไม่ทราบชื่อ (BIB ${bib})`;
+        const teamName = rInfo.teamName || sInfo.teamName || "";
+        const bikeModel = rInfo.bikeModel || sInfo.bikeModel || "";
+        const classNames = rInfo.classNames || sInfo.classNames || "";
+        const classIds = String(rInfo.classIds || (sInfo.classIds || []).join(","))
+          .split(",").map(x => Number(x.trim())).filter(n => n > 0);
+        const isLadyOnly = classIds.length === 1 && classIds[0] === 9;
+
+        if (cps.START) countStart++;
+        if (cps.PC1) countPc1++;
+        if (cps.PC2) countPc2++;
+        if (cps.PC3) countPc3++;
+        if (cps.PC4) countPc4++;
+        if (cps.FINISH) countFinish++;
+
+        // ตรวจหาการข้ามจุดสแกน
+        const missingBeforeLatest = [];
+        if (cps.FINISH) {
+          if (!cps.START) missingBeforeLatest.push("START");
+          if (!cps.PC1) missingBeforeLatest.push("PC1");
+          if (!cps.PC2) missingBeforeLatest.push("PC2");
+          if (!cps.PC3) missingBeforeLatest.push("PC3");
+          if (!cps.PC4 && !isLadyOnly) missingBeforeLatest.push("PC4");
+        } else if (cps.PC4) {
+          if (!cps.START) missingBeforeLatest.push("START");
+          if (!cps.PC1) missingBeforeLatest.push("PC1");
+          if (!cps.PC2) missingBeforeLatest.push("PC2");
+          if (!cps.PC3) missingBeforeLatest.push("PC3");
+        } else if (cps.PC3) {
+          if (!cps.START) missingBeforeLatest.push("START");
+          if (!cps.PC1) missingBeforeLatest.push("PC1");
+          if (!cps.PC2) missingBeforeLatest.push("PC2");
+        } else if (cps.PC2) {
+          if (!cps.START) missingBeforeLatest.push("START");
+          if (!cps.PC1) missingBeforeLatest.push("PC1");
+        } else if (cps.PC1) {
+          if (!cps.START) missingBeforeLatest.push("START");
+        }
+
+        const baseObj = {
+          bib,
+          riderName,
+          teamName,
+          bikeModel,
+          classNames,
+          isLadyOnly,
+          cps,
+          missingBeforeLatest
+        };
+
+        if (missingBeforeLatest.length > 0) {
+          skippedScanRiders.push(baseObj);
+        }
+
+        // จัดกลุ่มตำแหน่งปัจจุบัน
+        if (cps.FINISH) {
+          finishedRiders.push(baseObj);
+        } else if (cps.PC4) {
+          const lastMs = Number(cps.PC4.ms) || 0;
+          activeRiders.push({
+            ...baseObj,
+            segment: "PC4_FINISH",
+            lastCpName: "PC 4",
+            lastCpTime: formatClock(cps.PC4),
+            elapsedMs: lastMs ? (nowMs - lastMs) : 0
+          });
+        } else if (cps.PC3) {
+          const lastMs = Number(cps.PC3.ms) || 0;
+          activeRiders.push({
+            ...baseObj,
+            segment: "PC3_PC4",
+            lastCpName: "PC 3",
+            lastCpTime: formatClock(cps.PC3),
+            elapsedMs: lastMs ? (nowMs - lastMs) : 0
+          });
+        } else if (cps.PC2) {
+          const lastMs = Number(cps.PC2.ms) || 0;
+          activeRiders.push({
+            ...baseObj,
+            segment: "PC2_PC3",
+            lastCpName: "PC 2",
+            lastCpTime: formatClock(cps.PC2),
+            elapsedMs: lastMs ? (nowMs - lastMs) : 0
+          });
+        } else if (cps.PC1) {
+          const lastMs = Number(cps.PC1.ms) || 0;
+          activeRiders.push({
+            ...baseObj,
+            segment: "PC1_PC2",
+            lastCpName: "PC 1",
+            lastCpTime: formatClock(cps.PC1),
+            elapsedMs: lastMs ? (nowMs - lastMs) : 0
+          });
+        } else if (cps.START) {
+          const lastMs = Number(cps.START.ms) || 0;
+          activeRiders.push({
+            ...baseObj,
+            segment: "START_PC1",
+            lastCpName: "START",
+            lastCpTime: formatClock(cps.START),
+            elapsedMs: lastMs ? (nowMs - lastMs) : 0
+          });
+        } else {
+          notStartedList.push(baseObj);
+        }
+      });
+
+      // เรียงคนที่ค้างอยู่ในป่านานที่สุดขึ้นก่อน
+      activeRiders.sort((a, b) => b.elapsedMs - a.elapsedMs);
+
+      return {
+        totalReg: allBibs.size,
+        countStart, countPc1, countPc2, countPc3, countPc4, countFinish,
+        notStartedList,
+        activeRiders,
+        finishedRiders,
+        skippedScanRiders
+      };
+    }
+
+    function renderDashboard() {
+      const data = analyzeRiders();
+      const thresholdMins = Number(document.getElementById("overdueThresholdSelect").value) || 45;
+      const thresholdMs = thresholdMins * 60000;
+      const searchQ = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      // อัปเดตตัวเลขสถิติบนสุด
+      document.getElementById("statTotalReg").textContent = data.totalReg;
+      document.getElementById("statNotStarted").textContent = data.notStartedList.length;
+      document.getElementById("statStart").textContent = data.countStart;
+      document.getElementById("statPc1").textContent = data.countPc1;
+      document.getElementById("statPc2").textContent = data.countPc2;
+      document.getElementById("statPc3").textContent = data.countPc3;
+      document.getElementById("statPc4").textContent = data.countPc4;
+      document.getElementById("statFinish").textContent = data.countFinish;
+
+      const overdueCount = data.activeRiders.filter(r => r.elapsedMs >= thresholdMs).length;
+      document.getElementById("statInTrack").textContent = data.activeRiders.length;
+      document.getElementById("statOverdue").textContent = overdueCount;
+      document.getElementById("statFinishedTotal").textContent = data.finishedRiders.length;
+
+      // Render ปุ่มเลือกช่วง PC พร้อมตัวเลขจำนวนคันที่ค้างอยู่
+      const tabsContainer = document.getElementById("segmentTabsContainer");
+      tabsContainer.innerHTML = SEGMENTS.map(seg => {
+        const count = seg.id === "ALL_ACTIVE"
+          ? data.activeRiders.length
+          : data.activeRiders.filter(r => r.segment === seg.id).length;
+        const isActive = selectedSegment === seg.id;
+
+        return `
+          <button type="button" onclick="selectSegment('${seg.id}')"
+            class="px-3 py-2.5 rounded-xl border text-left flex items-center justify-between transition ${
+              isActive
+                ? "bg-emerald-500 border-lime-300 text-zinc-950 font-extrabold shadow"
+                : "card-dark hover:border-emerald-600/50 text-zinc-300 font-semibold"
+            }">
+            <span class="text-xs truncate">${seg.short}</span>
+            <span class="font-mono-num text-xs px-2 py-0.5 rounded-md ${
+              isActive
+                ? "bg-zinc-950 text-lime-400 font-black"
+                : count > 0
+                ? "bg-amber-950/80 text-amber-400 border border-amber-600/40 font-bold"
+                : "bg-zinc-900 text-zinc-500"
+            }">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      // กรองตามคำค้นหา
+      const filterBySearch = (list) => {
+        if (!searchQ) return list;
+        return list.filter(r =>
+          String(r.bib) === searchQ ||
+          String(r.bib).includes(searchQ) ||
+          r.riderName.toLowerCase().includes(searchQ) ||
+          r.teamName.toLowerCase().includes(searchQ)
+        );
+      };
+
+      const segmentsToRender = selectedSegment === "ALL_ACTIVE"
+        ? SEGMENTS.filter(s => s.id !== "ALL_ACTIVE")
+        : SEGMENTS.filter(s => s.id === selectedSegment);
+
+      const listContainer = document.getElementById("segmentsListContainer");
+      let htmlOutput = "";
+
+      segmentsToRender.forEach(seg => {
+        const ridersInSeg = filterBySearch(data.activeRiders.filter(r => r.segment === seg.id));
+        if (selectedSegment === "ALL_ACTIVE" && ridersInSeg.length === 0) return;
+
+        htmlOutput += `
+          <div class="card-dark rounded-2xl p-4 space-y-3 border-zinc-800">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+              <h3 class="text-sm font-extrabold text-white">${seg.title}</h3>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                ridersInSeg.length > 0 ? "bg-amber-500/20 text-amber-300 border border-amber-500/40" : "bg-zinc-800 text-zinc-400"
+              }">${ridersInSeg.length} คัน</span>
+            </div>
+            ${
+              ridersInSeg.length === 0
+                ? `<p class="text-xs text-zinc-500 text-center py-3">ไม่มีนักแข่งตกค้างในช่วงนี้</p>`
+                : `<div class="space-y-2">${ridersInSeg.map(r => buildRiderAlertCard(r, thresholdMs)).join("")}</div>`
+            }
+          </div>
+        `;
+      });
+
+      if (!htmlOutput) {
+        htmlOutput = `
+          <div class="card-dark rounded-2xl p-8 text-center space-y-1.5 border-emerald-600/40">
+            <div class="text-2xl">✅</div>
+            <p class="text-sm font-bold text-lime-400">ไม่พบนักแข่งตกค้างในเส้นทาง</p>
+            <p class="text-xs text-zinc-400">นักแข่งที่ปล่อยตัวทั้งหมดเข้าเส้นชัยครบแล้ว หรือยังไม่เริ่มปล่อยตัว</p>
+          </div>
+        `;
+      }
+
+      listContainer.innerHTML = htmlOutput;
+
+      // แสดงกลุ่มสแกนข้ามจุด (ถ้ามี)
+      const skippedFiltered = filterBySearch(data.skippedScanRiders);
+      const skippedSec = document.getElementById("skippedSection");
+      if (skippedFiltered.length > 0) {
+        skippedSec.classList.remove("hidden");
+        document.getElementById("skippedListContainer").innerHTML = skippedFiltered.map(r => `
+          <div class="bg-[#161b18] border border-purple-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-black text-purple-300">BIB ${r.bib}</span> • <span class="font-bold text-white">${r.riderName}</span>
+              <div class="text-[11px] text-zinc-400 truncate">${r.classNames}</div>
+            </div>
+            <span class="text-[10px] font-bold bg-purple-950 text-purple-300 px-2 py-1 rounded shrink-0">
+              ไม่มีเวลา: ${r.missingBeforeLatest.join(", ")}
+            </span>
+          </div>
+        `).join("");
+      } else {
+        skippedSec.classList.add("hidden");
+      }
+    }
+
+    function buildRiderAlertCard(r, thresholdMs) {
+      const isOverdue = r.elapsedMs >= thresholdMs;
+      const elapsedText = r.elapsedMs > 0 ? formatDurationMinutes(r.elapsedMs) : "เพิ่งออกตัว";
+
+      return `
+        <div class="rounded-xl p-3 border flex items-center justify-between gap-3 ${
+          isOverdue
+            ? "bg-red-950/35 border-red-500/70"
+            : "bg-[#161b18] border-zinc-800"
+        }">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl flex flex-col items-center justify-center shrink-0 border ${
+              isOverdue
+                ? "bg-red-600 border-red-400 text-white"
+                : "bg-emerald-950 border-emerald-600/50 text-lime-400"
+            }">
+              <span class="text-[9px] font-bold opacity-85">BIB</span>
+              <span class="text-base font-black leading-none">${r.bib}</span>
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-white truncate">${r.riderName}</span>
+                ${r.isLadyOnly ? `<span class="text-[10px] font-bold bg-pink-950 text-pink-300 border border-pink-500/40 px-1.5 py-0.2 rounded">รุ่นเลดี้ (3 PC)</span>` : ""}
+              </div>
+              <p class="text-[11px] text-zinc-400 truncate mt-0.5">
+                ${[r.teamName, r.bikeModel].filter(Boolean).join(" • ") || "อิสระ"}
+              </p>
+              <p class="text-[11px] text-emerald-400 mt-0.5">
+                ผ่านจุดล่าสุด: <strong>${r.lastCpName}</strong> เวลา <span class="font-mono-num">${r.lastCpTime}</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-semibold ${isOverdue ? "text-red-300" : "text-zinc-400"}">
+              ${isOverdue ? "🚨 หายไปนาน" : "อยู่ในช่วงนี้"}
+            </div>
+            <div class="font-mono-num text-sm font-black mt-0.5 ${isOverdue ? "text-red-400" : "text-amber-300"}">
+              ${elapsedText}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSegment(segId) {
+      selectedSegment = segId;
+      renderDashboard();
+    }
+  </script>
+</body>
+</html>
